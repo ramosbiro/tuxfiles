@@ -1,0 +1,58 @@
+import QtQuick
+import QtQuick.Controls
+
+Flickable {
+    id: me
+    signal go(string path)
+    contentHeight: all.height + 40; clip: true
+    ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
+
+    component Head: Label { topPadding: 6; color: win.dim; font.pixelSize: 13 }
+    component Card: AbstractButton {
+        id: c
+        property string glyph
+        property string note
+        property real used: -1
+        property bool leaves: false
+        signal leave()
+        width: all.cell; height: used >= 0 || note ? 92 : 64; hoverEnabled: true
+        background: Rectangle { radius: 16; color: c.down ? win.press : c.hovered ? win.over : win.panel; border.color: c.activeFocus ? win.accent : win.line }
+        contentItem: Item {
+            Glyph { id: g; x: 10; anchors.verticalCenter: parent.verticalCenter; name: c.glyph; side: 30 }
+            Column {
+                anchors { left: g.right; leftMargin: 16; right: parent.right; rightMargin: c.leaves ? 44 : 10; verticalCenter: parent.verticalCenter }
+                spacing: 7
+                Label { width: parent.width; text: c.text; elide: Text.ElideRight; color: win.ink; font.weight: Font.Medium }
+                Rectangle {
+                    visible: c.used >= 0; width: parent.width; height: 6; radius: 3; color: win.soft
+                    Rectangle { width: Math.max(6, parent.width * Math.min(1, c.used)); height: 6; radius: 3; color: c.used >= 0.9 ? win.red : win.accent }
+                }
+                Label { visible: c.note; width: parent.width; text: c.note; elide: Text.ElideRight; color: win.dim; font.pixelSize: 12 }
+            }
+        }
+        Tool { visible: c.leaves; anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter } glyph: "player-eject"; hint: win.t("eject"); onClicked: c.leave() }
+        Keys.onReturnPressed: clicked()
+    }
+    component Disk: Card {
+        required property var modelData
+        text: win.name(modelData.name); glyph: win.diskGlyph(modelData.kind)
+        used: modelData.free >= 0 && modelData.total > 0 ? 1 - modelData.free / modelData.total : -1
+        note: used >= 0 ? win.t("free_of").arg(app.size(modelData.free)).arg(app.size(modelData.total)) : modelData.path ? (modelData.server || "") : win.t("closed").arg(app.size(modelData.total))
+        leaves: modelData.path !== "" && !modelData.system && modelData.out
+        onLeave: places.unmount(modelData.id)
+        onClicked: win.enter(modelData)
+    }
+
+    Column {
+        id: all
+        readonly property int across: Math.max(1, Math.floor((width + 12) / 292))
+        readonly property real cell: (width - (across - 1) * 12) / across
+        x: 20; y: 16; width: me.width - 40; spacing: 12
+        Head { text: win.t("devices") }
+        Flow { width: parent.width; spacing: 12; Repeater { model: places.list.filter(p => p.kind !== "network"); Disk {} } }
+        Head { text: win.t("network"); visible: net.count > 0 }
+        Flow { width: parent.width; spacing: 12; visible: net.count > 0; Repeater { id: net; model: places.list.filter(p => p.kind === "network"); Disk {} } }
+        Head { text: win.t("folders") }
+        Flow { width: parent.width; spacing: 12; Repeater { model: app.folders; Card { required property var modelData; text: win.name(modelData.name); glyph: modelData.glyph; onClicked: me.go(modelData.path) } } }
+    }
+}

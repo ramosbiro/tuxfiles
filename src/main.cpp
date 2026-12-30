@@ -1,0 +1,41 @@
+#include "app.h"
+#include "folder.h"
+#include "places.h"
+#include "work.h"
+#include <QApplication>
+#include <QCommandLineParser>
+#include <QIcon>
+#include <QQmlApplicationEngine>
+#include <QQmlContext>
+#include <QQuickStyle>
+
+int main(int argc, char **argv)
+{
+    QApplication::setApplicationName(QStringLiteral("tuxfiles"));
+    QApplication::setApplicationDisplayName(QStringLiteral("TuxFiles"));
+    QApplication::setApplicationVersion(QStringLiteral(VERSION));
+    QApplication::setDesktopFileName(QStringLiteral("io.github.ramosbiro.TuxFiles"));
+    QQuickStyle::setStyle(QStringLiteral("Basic"));  // it draws itself, the same in every desktop
+    QApplication app(argc, argv);
+    QApplication::setWindowIcon(QIcon(QStringLiteral(":/icon.svg")));
+    if (QIcon::themeName().isEmpty() || QIcon::themeName() == QLatin1String("hicolor"))
+        QIcon::setThemeName(QStringLiteral("Adwaita"));
+    QCommandLineParser words;
+    words.addHelpOption();
+    words.addVersionOption();
+    words.addPositionalArgument(QStringLiteral("folders"), QStringLiteral("The folders to open, each one in its tab. Also computer: and trash:."), QStringLiteral("[folders...]"));
+    words.process(app);
+
+    App own(words.positionalArguments());
+    Work work;
+    Places places;
+    qmlRegisterType<Folder>("TuxFiles", 1, 0, "Folder");
+    QQmlApplicationEngine engine;
+    engine.addImageProvider(QStringLiteral("icon"), new Icons);
+    engine.addImageProvider(QStringLiteral("glyph"), new Glyphs);
+    engine.rootContext()->setContextProperty(QStringLiteral("app"), &own);
+    engine.rootContext()->setContextProperty(QStringLiteral("work"), &work);
+    engine.rootContext()->setContextProperty(QStringLiteral("places"), &places);
+    engine.load(QUrl(QStringLiteral("qrc:/qml/Main.qml")));
+    return engine.rootObjects().isEmpty() ? 1 : QApplication::exec();
+}

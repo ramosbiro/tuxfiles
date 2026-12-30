@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=TuxFiles
+GenericName=File Manager
+GenericName[pt_BR]=Gerenciador de arquivos
+Comment=Files, disks and tabs, the same on every Linux
+Comment[pt_BR]=Arquivos, discos e guias, igual em todo Linux
+Exec=tuxfiles %U
+Icon=io.github.ramosbiro.TuxFiles
+Categories=Qt;System;FileTools;FileManager;
+MimeType=inode/directory;
+StartupNotify=true
+Keywords=files;folders;arquivos;pastas;

@@ -1,0 +1,65 @@
+#pragma once
+#include <QColor>
+#include <QObject>
+#include <QQuickImageProvider>
+#include <QSettings>
+#include <QStringList>
+#include <QVariantMap>
+
+class App : public QObject
+{
+    Q_OBJECT
+    Q_PROPERTY(QVariantMap texts MEMBER m_texts CONSTANT)
+    Q_PROPERTY(QString home READ home CONSTANT)
+    Q_PROPERTY(QVariantList folders READ folders CONSTANT)
+    Q_PROPERTY(QStringList cut MEMBER m_cut NOTIFY clipboardChanged)
+    Q_PROPERTY(bool canPaste READ canPaste NOTIFY clipboardChanged)
+    Q_PROPERTY(QStringList start MEMBER m_start CONSTANT)
+    Q_PROPERTY(QString version READ version CONSTANT)
+public:
+    explicit App(const QStringList &start, QObject *parent = nullptr);
+    QString home() const;
+    QVariantList folders() const;
+    bool canPaste() const;
+    QString version() const;
+
+    Q_INVOKABLE void put(const QStringList &paths, bool cut);
+    Q_INVOKABLE QVariantMap take();              // {paths, cut}
+    Q_INVOKABLE void copyText(const QString &text) const;
+    Q_INVOKABLE bool open(const QString &path) const;
+    Q_INVOKABLE bool terminal(const QString &folder) const;
+    Q_INVOKABLE QString size(double bytes) const;
+    Q_INVOKABLE QString date(double when) const;
+    Q_INVOKABLE QUrl url(const QString &path) const;
+    Q_INVOKABLE QString reach(const QString &typed, const QString &from) const;  // the folder that was written, or ""
+    Q_INVOKABLE QString parentOf(const QString &path) const;
+    Q_INVOKABLE QVariantMap details(const QString &path) const;
+    Q_INVOKABLE QVariant setting(const QString &key, const QVariant &plain) const;
+    Q_INVOKABLE void keep(const QString &key, const QVariant &value);
+
+signals:
+    void clipboardChanged();
+
+private:
+    QVariantMap m_texts;
+    QStringList m_cut, m_start;
+    mutable QSettings m_settings;
+};
+
+/** The icon of the theme in use: "names of it, the first that exists". */
+class Icons : public QQuickImageProvider
+{
+public:
+    Icons() : QQuickImageProvider(QQuickImageProvider::Pixmap) {}
+    QPixmap requestPixmap(const QString &id, QSize *size, const QSize &wanted) override;
+};
+
+/** The line icons of the window: "name/colour". */
+class Glyphs : public QQuickImageProvider
+{
+public:
+    Glyphs();
+    QImage requestImage(const QString &id, QSize *size, const QSize &wanted) override;
+private:
+    QHash<QString, QStringList> m_shapes;
+};
