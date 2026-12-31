@@ -51,8 +51,11 @@ Flickable {
         Card { width: parent.width; height: 78; text: win.t("home"); glyph: "home"; note: app.home; onClicked: me.go(app.home) }
         Head { text: win.t("devices") }
         Flow { width: parent.width; spacing: 12; Repeater { model: places.list.filter(p => p.kind !== "network"); Disk {} } }
-        Head { text: win.t("network"); visible: net.count > 0 }
-        Flow { width: parent.width; spacing: 12; visible: net.count > 0; Repeater { id: net; model: places.list.filter(p => p.kind === "network"); Disk {} } }
+        Head { text: win.t("network") }
+        Flow { width: parent.width; spacing: 12; Repeater { model: places.list.filter(p => p.kind === "network"); Disk {} }
+            Repeater { model: servers.list; Card { required property var modelData; text: modelData.name; glyph: "server"; note: win.t(modelData.path ? "net_open" : "net_closed"); leaves: modelData.path !== ""; onLeave: servers.leave(modelData.url); onClicked: modelData.path ? me.go(modelData.path) : win.connectServer(modelData) } }
+            Card { text: win.t("net_add"); glyph: "plus"; onClicked: win.connectServer(null) }
+        }
         Head { text: win.t("folders") }
         Flow { width: parent.width; spacing: 12; Repeater { model: app.folders.slice(1); Card { required property var modelData; text: win.name(modelData.name); glyph: modelData.glyph; onClicked: me.go(modelData.path) } } }
     }

@@ -5,4 +5,5 @@
 <file alias="qml/Side.qml">../qml/Side.qml</file><file alias="qml/Sheet.qml">../qml/Sheet.qml</file><file alias="qml/Choice.qml">../qml/Choice.qml</file><file alias="qml/Settings.qml">../qml/Settings.qml</file><file alias="qml/Colour.qml">../qml/Colour.qml</file><file alias="qml/Bar.qml">../qml/Bar.qml</file><file alias="qml/Card.qml">../qml/Card.qml</file><file alias="qml/Toggle.qml">../qml/Toggle.qml</file><file alias="qml/Words.qml">../qml/Words.qml</file><file alias="qml/Press.qml">../qml/Press.qml</file>
 <file alias="qml/Tasks.qml">../qml/Tasks.qml</file>
 <file alias="qml/Landing.qml">../qml/Landing.qml</file><file alias="qml/Chooser.qml">../qml/Chooser.qml</file><file alias="qml/Glance.qml">../qml/Glance.qml</file><file alias="qml/Player.qml">../qml/Player.qml</file>
+<file alias="qml/Join.qml">../qml/Join.qml</file>
 </qresource></RCC>

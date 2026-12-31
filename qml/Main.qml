@@ -95,7 +95,8 @@ ApplicationWindow {
     function t(key) { return app.texts[key] || key }
     function name(n) { return n[0] === "@" ? t(n.slice(1)) : n }
     function why(w) { return w[0] === "@" ? t("err_" + w.slice(1)) : w }
-    function where(path) { return path === "computer:" ? t("computer") : path === "trash:" ? t("trash") : path === app.home ? t("home") : path === "/" ? t("system") : path.split("/").pop() }
+    function server(path) { for (const s of servers.list) if (s.path && (path + "/").startsWith(s.path + "/")) return s; return null }
+    function where(path) { const s = server(path); return s && s.path === path ? s.name : path === "computer:" ? t("computer") : path === "trash:" ? t("trash") : path === app.home ? t("home") : path === "/" ? t("system") : path.split("/").pop() }
     function lasts(s) { return s < 60 ? t("seconds_left").arg(Math.max(1, s)) : s < 3600 ? t("minutes_left").arg(Math.round(s / 60)) : t("hours_left").arg((s / 3600).toFixed(1)) }
     function diskGlyph(kind) { return ({usb: "device-usb", disc: "disc", network: "server"})[kind] || "server-2" }
     function sorry(title, body) { sheet.show({title: title, body: body, answers: [{text: t("ok"), main: true}]}) }
@@ -300,9 +301,9 @@ ApplicationWindow {
                         if (!win.page) return []
                         const p = win.page.path
                         if (!p.startsWith("/")) return [p]
-                        const all = [], home = app.home
+                        const all = [], home = app.home, far = win.server(p)
                         let at = p
-                        while (at) { all.unshift(at); if (at === home || at === "/") break; at = app.parentOf(at) }
+                        while (at) { all.unshift(at); if (at === home || at === "/" || (far && at === far.path)) break; at = app.parentOf(at) }
                         return all
                     }
                     delegate: Row {
@@ -473,6 +474,9 @@ ApplicationWindow {
     Drawer { id: drawer; width: 250; height: win.height; background: Rectangle { color: win.panel; Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: win.line } } Side { anchors.fill: parent; here: win.page ? win.page.path : ""; onGo: path => { drawer.close(); win.go(path) } } }
     Sheet { id: sheet }
     Chooser { id: chooser }
+    Join { id: join }
+    function connectServer(one) { join.ask(one) }
+    Connections { target: servers; function onLeft(path) { for (let i = 0; i < pages.count; i++) { const it = pages.itemAt(i); for (const p of [it.now, it.other]) if (p && (p.path + "/").startsWith(path + "/")) p.go(app.home) } } }
     Glance { id: glance }
 
     Panel {

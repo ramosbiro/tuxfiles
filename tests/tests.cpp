@@ -1,5 +1,6 @@
 #include "folder.h"
 #include "programs.h"
+#include "server.h"
 #include "style.h"
 #include "trash.h"
 #include "work.h"
@@ -210,6 +211,37 @@ private slots:
         f.look(""); QTRY_COMPARE(f.count(), 3); QCOMPARE(f.seek(), QString());
         for (int i = 0; i < 20; ++i) f.look(QString::number(i));  // each one ends the one before
         f.setPath(p("s/a")); QTRY_COMPARE(f.count(), 4);
+    }
+    void server()
+    {
+        auto w = Server::read(QStringLiteral("\\\\srv01\\Pasta Geral\\2026\\"));
+        QCOMPARE(w["kind"].toString(), QStringLiteral("smb"));
+        QCOMPARE(w["host"].toString(), QStringLiteral("srv01"));
+        QCOMPARE(w["folder"].toString(), QStringLiteral("Pasta Geral/2026"));
+        w["user"] = QStringLiteral("ana@casa");
+        w["domain"] = QStringLiteral("REDE");
+        const auto again = Server::read(Server::address(w).toString(QUrl::FullyEncoded));
+        QCOMPARE(again["user"].toString(), QStringLiteral("ana@casa"));
+        QCOMPARE(again["domain"].toString(), QStringLiteral("REDE"));
+        QCOMPARE(again["folder"].toString(), QStringLiteral("Pasta Geral/2026"));
+        QCOMPARE(Server::read(QStringLiteral("ssh://ana@srv:2222/var/www"))["host"].toString(), QStringLiteral("srv:2222"));
+        QCOMPARE(Server::read(QStringLiteral("srv02"))["host"].toString(), QStringLiteral("srv02"));
+        QVERIFY(Server::read(QStringLiteral("http://x/y")).isEmpty());
+        QVERIFY(Server::address({{"kind", "smb"}, {"host", ""}}).isEmpty());
+    }
+    void live()  // against a real one: TUXFILES_SERVER="kind|host|folder|user|password|what should happen"
+    {
+        const auto w = qEnvironmentVariable("TUXFILES_SERVER").split(QLatin1Char('|'));
+        if (w.size() != 6)
+            QSKIP("no server to try");
+        Server server;
+        QSignalSpy good(&server, &Server::connected), bad(&server, &Server::failed);
+        connect(&server, &Server::asked, this, [&](const QString &q) { qInfo().noquote() << "ASKED" << q; server.answer(true); });
+        server.connectTo({{"kind", w[0]}, {"host", w[1]}, {"folder", w[2]}, {"user", w[3]}}, w[4]);
+        QTRY_VERIFY_WITH_TIMEOUT(good.size() + bad.size() == 1, 70000);
+        const QString said = good.isEmpty() ? bad[0][0].toString() : QDir(good[0][0].toString()).entryList(QDir::Files).join(QLatin1Char(','));
+        qInfo() << good << bad << said;
+        QCOMPARE(said, w[5]);
     }
     void programs()
     {

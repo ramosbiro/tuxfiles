@@ -49,11 +49,16 @@ Flickable {
                 onClicked: if (!path) win.enter(modelData)
             }
         }
-        Head { text: win.t("network"); visible: net.count > 0 }
+        Head { text: win.t("network") }
         Repeater {
             id: net
             model: places.list.filter(p => p.kind === "network")
             Line { required property var modelData; text: modelData.name; glyph: "server"; path: modelData.path }
         }
+        Repeater {
+            model: servers.list
+            Line { required property var modelData; text: modelData.name; glyph: "server"; opacity: modelData.path ? 1 : 0.6; path: modelData.path; leaves: modelData.path !== ""; onLeave: servers.leave(modelData.url); onClicked: if (!path) win.connectServer(modelData) }
+        }
+        Line { text: win.t("net_add"); glyph: "plus"; onClicked: win.connectServer(null) }
     }
 }

@@ -11,6 +11,12 @@ A file manager of its own, the same on every Linux: Debian, Ubuntu, Fedora, Arch
 - **Icons or list**, with previews of pictures, and a panel with the details.
 - **Type to filter** what is in the folder.
 - **Copy and move in a line of tasks**, with pause and cancel. Nothing is written over without asking, and what is replaced goes to the trash.
+- **Drag and drop**, between folders, tabs, sides and other programs. It asks whether to move or to copy; Shift moves and Ctrl copies.
+- **Preview** with the space bar: pictures, text, PDF, video and sound.
+- **Split view** with F3, two folders side by side.
+- **Search** in the folders inside, by name and inside the files.
+- **Open with** any program, once or always.
+- **Folders of other computers**, by SMB and SFTP. The password is sent once, never tried again by itself, and never kept.
 - **Undo** for copying, moving, renaming, creating and sending to the trash.
 - **Trash**, the same one the other programs use, with restore.
 - Mouse, keyboard and touch.
@@ -22,6 +28,14 @@ A file manager of its own, the same on every Linux: Debian, Ubuntu, Fedora, Arch
 [TuxStyle](https://github.com/ramosbiro/tuxstyle) dresses the whole system: menu, bar, windows and icons. When it is in use, TuxFiles follows its mode, at once. TuxFiles does not need it: it brings the same drawings and has a look of its own. TuxStyle can also be installed from the settings of TuxFiles.
 
 The drawings are only made in TuxStyle; `tools/icons.py` brings them here.
+
+## Better with
+
+Nothing here is required; each one adds a part:
+
+- `poppler-utils`: the pages of a PDF in the preview.
+- The multimedia module of Qt for QML: video and sound in the preview.
+- `gvfs` (with its SMB part) or `kio-fuse`: folders of other computers. `smbclient` checks the password first and tells what is wrong.
 
 ## Build
 
