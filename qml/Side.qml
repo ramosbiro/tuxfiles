@@ -40,10 +40,10 @@ Flickable {
         Head { text: win.t("devices") }
         Line { text: win.t("computer"); glyph: "device-desktop"; path: "computer:" }
         Repeater {
-            model: places.list.filter(p => p.kind !== "network")
+            model: places.list.filter(p => p.kind !== "network" && (p.out || p.kind === "disc"))   // the other ones are in the computer
             Line {
                 required property var modelData
-                text: win.name(modelData.name); glyph: win.diskGlyph(modelData.kind); path: modelData.path
+                text: win.partName(modelData); glyph: win.diskGlyph(modelData.kind); path: modelData.path
                 leaves: modelData.path !== "" && !modelData.system && modelData.out
                 onLeave: places.unmount(modelData.id)
                 onClicked: if (!path) win.enter(modelData)

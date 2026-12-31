@@ -33,26 +33,54 @@ Flickable {
         Tool { visible: c.leaves; anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter } glyph: "player-eject"; hint: win.t("eject"); onClicked: c.leave() }
         Keys.onReturnPressed: clicked()
     }
+    property string at
+    readonly property bool whole: at === "computer:"      // or the partitions of one disk
+    readonly property var disk: whole ? null : win.diskAt(at)
+    onDiskChanged: if (visible && !whole && !disk && at.startsWith("computer:/")) me.go("computer:")   // it was taken out
     component Disk: Card {
         required property var modelData
-        text: win.name(modelData.name); glyph: win.diskGlyph(modelData.kind)
+        readonly property bool open: modelData.parts.length > 0 && modelData.parts.every(p => p.free >= 0 || !p.path || p.closed) && modelData.parts.some(p => p.free >= 0)
+        readonly property real unused: modelData.parts.reduce((n, p) => n + Math.max(0, p.free), 0)
+        text: win.diskName(modelData); glyph: win.diskGlyph(modelData.kind)
+        used: open ? 1 - unused / modelData.total : -1
+        note: open ? win.t("free_of").arg(app.size(unused)).arg(app.size(modelData.total)) : app.size(modelData.total)
+        leaves: modelData.straight && modelData.out && modelData.parts[0].path !== ""
+        onLeave: places.unmount(modelData.parts[0].id)
+        onClicked: if (modelData.straight) win.enter(modelData.parts[0]); else me.go(modelData.path)
+    }
+    component Part: Card {
+        required property var modelData
+        text: win.partName(modelData); glyph: "folder"
         used: modelData.free >= 0 && modelData.total > 0 ? 1 - modelData.free / modelData.total : -1
-        note: used >= 0 ? win.t("free_of").arg(app.size(modelData.free)).arg(app.size(modelData.total)) : modelData.path ? (modelData.server || "") : win.t("closed").arg(app.size(modelData.total))
+        note: [used >= 0 ? win.t("free_of").arg(app.size(modelData.free)).arg(app.size(modelData.total)) : app.size(modelData.total), modelData.format].filter(x => x).join("  ·  ")
         leaves: modelData.path !== "" && !modelData.system && modelData.out
         onLeave: places.unmount(modelData.id)
         onClicked: win.enter(modelData)
     }
+    component Far: Card {
+        required property var modelData
+        text: modelData.name; glyph: "server"; note: modelData.server || ""; onClicked: win.enter(modelData)
+        used: modelData.free >= 0 && modelData.total > 0 ? 1 - modelData.free / modelData.total : -1
+    }
+
+    Column {
+        visible: !me.whole
+        x: 20; y: 16; width: me.width - 40; spacing: 12
+        Head { text: (me.disk ? win.diskName(me.disk) + "  ·  " : "") + win.t("partitions") }
+        Flow { width: parent.width; spacing: 12; Repeater { model: me.disk ? me.disk.parts : []; Part {} } }
+    }
 
     Column {
         id: all
+        visible: me.whole
         readonly property int across: Math.max(1, Math.floor((width + 12) / 292))
         readonly property real cell: (width - (across - 1) * 12) / across
         x: 20; y: 16; width: me.width - 40; spacing: 12
         Card { width: parent.width; height: 78; text: win.t("home"); glyph: "home"; note: app.home; onClicked: me.go(app.home) }
         Head { text: win.t("devices") }
-        Flow { width: parent.width; spacing: 12; Repeater { model: places.list.filter(p => p.kind !== "network"); Disk {} } }
+        Flow { width: parent.width; spacing: 12; Repeater { model: win.disks; Disk {} } }
         Head { text: win.t("network") }
-        Flow { width: parent.width; spacing: 12; Repeater { model: places.list.filter(p => p.kind === "network"); Disk {} }
+        Flow { width: parent.width; spacing: 12; Repeater { model: places.list.filter(p => p.kind === "network"); Far {} }
             Repeater { model: servers.list; Card { required property var modelData; text: modelData.name; glyph: "server"; note: win.t(modelData.path ? "net_open" : "net_closed"); leaves: modelData.path !== ""; onLeave: servers.leave(modelData.url); onClicked: modelData.path ? me.go(modelData.path) : win.connectServer(modelData) } }
             Card { text: win.t("net_add"); glyph: "plus"; onClicked: win.connectServer(null) }
         }

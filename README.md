@@ -6,7 +6,7 @@ A file manager of its own, the same on every Linux: Debian, Ubuntu, Fedora, Arch
 
 ## What it does
 
-- **Computer**: the disks with how full they are, the network folders and your folders, all in one screen.
+- **Computer**: the disks, the partitions of each one with how full they are, the network folders and your folders. An administrator opens them without the password.
 - **Tabs**, a path you can click or write, back, forward and up.
 - **Icons or list**, with previews of pictures, and a panel with the details.
 - **Type to filter** what is in the folder.

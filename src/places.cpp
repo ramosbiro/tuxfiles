@@ -12,6 +12,7 @@
 #include <QSet>
 #include <QThreadPool>
 #include <sys/statvfs.h>
+#include <unistd.h>
 
 using Faces = QMap<QString, QVariantMap>;
 using Objects = QMap<QDBusObjectPath, Faces>;
@@ -68,23 +69,41 @@ static QVariantList build(const Objects &objects)
                 points.append(m.point);
         const bool main = device == system || real == system;
         const bool boot = std::any_of(points.begin(), points.end(), [](const QString &p) { return p.startsWith(QLatin1String("/boot")) || p == QLatin1String("/efi"); });
-        if (!main && (block[QStringLiteral("HintIgnore")].toBool() || boot || (real.startsWith(QLatin1String("/dev/loop")) && points.isEmpty())))
+        if (!main && real.startsWith(QLatin1String("/dev/loop")) && points.isEmpty())
             continue;
+        // the partition it is in, also through a locked one, and the disk of that partition
+        const QString within = block[QStringLiteral("CryptoBackingDevice")].value<QDBusObjectPath>().path();
+        const Faces &base = within.size() > 1 && objects.contains(QDBusObjectPath(within)) ? objects.find(QDBusObjectPath(within)).value() : f;
+        const QVariantMap part = base.value(FACE + QStringLiteral("Partition"));
+        const QVariantMap whole = part.isEmpty() ? base.value(FACE + QStringLiteral("Block")) : objects.value(part[QStringLiteral("Table")].value<QDBusObjectPath>()).value(FACE + QStringLiteral("Block"));
+        if (block[QStringLiteral("HintIgnore")].toBool() && !main && part.isEmpty())
+            continue;
+        const QString model = drive[QStringLiteral("Model")].toString().trimmed();
         const bool out = drive[QStringLiteral("Removable")].toBool() || drive[QStringLiteral("ConnectionBus")].toString() == QLatin1String("usb");
         const QString media = drive[QStringLiteral("Media")].toString();
         QString name = block[QStringLiteral("IdLabel")].toString().trimmed();
         if (main)
             name = QStringLiteral("@system");
-        else if (name.isEmpty())
-            name = drive[QStringLiteral("Model")].toString().trimmed();
+        else if (part[QStringLiteral("Type")].toString() == QLatin1String("c12a7328-f81f-11d2-ba4b-00a0c93ec93b") || points.contains(QStringLiteral("/boot/efi")) || points.contains(QStringLiteral("/efi")))
+            name = QStringLiteral("EFI");
+        else if (boot)
+            name = QStringLiteral("@boot");
+        else if (name.isEmpty() && part.isEmpty())
+            name = model;
         if (name.isEmpty())
             name = out ? QStringLiteral("@removable") : QStringLiteral("@disk");
         const QString kind = media.startsWith(QLatin1String("optical")) ? QStringLiteral("disc") : out ? QStringLiteral("usb") : QStringLiteral("disk");
-        disks.append(QVariantMap{{"id", o.key().path()}, {"name", name}, {"kind", kind}, {"path", main ? QStringLiteral("/") : points.value(0)}, {"measure", main && !points.contains(QStringLiteral("/")) ? QStringLiteral("/var") : points.value(0)}, {"total", block[QStringLiteral("Size")].toLongLong()}, {"free", -1}, {"system", main}, {"out", out}, {"drive", block[QStringLiteral("Drive")].value<QDBusObjectPath>().path()}});
+        const QString path = !main ? points.value(0) : points.contains(QStringLiteral("/")) ? QStringLiteral("/") : QStringLiteral("/var");
+        disks.append(QVariantMap{{"id", o.key().path()}, {"name", name}, {"kind", kind}, {"path", path}, {"measure", path}, {"part", part[QStringLiteral("Number")].toInt()}, {"device", real.section(QLatin1Char('/'), -1)}, {"format", block[QStringLiteral("IdType")].toString()}, {"closed", !path.isEmpty() && access(QFile::encodeName(path).constData(), R_OK | X_OK) != 0},
+            {"disk", text(whole[QStringLiteral("Device")]).section(QLatin1Char('/'), -1)}, {"diskName", model}, {"diskTotal", whole[QStringLiteral("Size")].toLongLong()}, {"total", block[QStringLiteral("Size")].toLongLong()}, {"free", -1}, {"system", main}, {"out", out}, {"drive", block[QStringLiteral("Drive")].value<QDBusObjectPath>().path()}});
     }
     std::stable_sort(disks.begin(), disks.end(), [](const QVariant &a, const QVariant &b) {
-        const auto key = [](const QVariantMap &m) { return m[QStringLiteral("system")].toBool() ? 0 : m[QStringLiteral("out")].toBool() ? 2 : 1; };
-        return key(a.toMap()) < key(b.toMap());
+        const auto key = [](const QVariantMap &m) { return m[QStringLiteral("out")].toBool() ? 1 : 0; };
+        const QVariantMap x = a.toMap(), y = b.toMap();
+        if (key(x) != key(y))
+            return key(x) < key(y);
+        const QString d = x[QStringLiteral("disk")].toString(), e = y[QStringLiteral("disk")].toString();
+        return d != e ? d < e : x[QStringLiteral("part")].toInt() < y[QStringLiteral("part")].toInt();
     });
     for (const Mount &m : table)
         if (m.network)

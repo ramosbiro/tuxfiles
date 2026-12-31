@@ -318,7 +318,11 @@
   "net_denied": "This user does not have access to this folder.",
   "net_tools": "Network support is not installed (gvfs or kio-fuse).",
   "net_server": "The connection to the server failed.",
-  "net_noshare": "The folder was not found on the server."
+  "net_noshare": "The folder was not found on the server.",
+  "partitions": "Partitions",
+  "partition_n": "Partition %1",
+  "boot": "Boot",
+  "part_closed": "This partition is reserved for the system."
  },
  "pt": {
   "ok": "OK",
@@ -639,7 +643,11 @@
   "net_denied": "Este usuário não tem acesso a esta pasta.",
   "net_tools": "O suporte a rede não está instalado (gvfs ou kio-fuse).",
   "net_server": "Falha na conexão com o servidor.",
-  "net_noshare": "A pasta não foi encontrada no servidor."
+  "net_noshare": "A pasta não foi encontrada no servidor.",
+  "partitions": "Partições",
+  "partition_n": "Partição %1",
+  "boot": "Inicialização",
+  "part_closed": "Esta partição é reservada ao sistema."
  },
  "es": {
   "ok": "Aceptar",
@@ -960,7 +968,11 @@
   "net_denied": "Este usuario no tiene acceso a esta carpeta.",
   "net_tools": "La compatibilidad con redes no está instalada (gvfs o kio-fuse).",
   "net_server": "Error de conexión con el servidor.",
-  "net_noshare": "No se encontró la carpeta en el servidor."
+  "net_noshare": "No se encontró la carpeta en el servidor.",
+  "partitions": "Particiones",
+  "partition_n": "Partición %1",
+  "boot": "Arranque",
+  "part_closed": "Esta partición está reservada para el sistema."
  },
  "fr": {
   "ok": "OK",
@@ -1281,7 +1293,11 @@
   "net_denied": "Cet utilisateur n’a pas accès à ce dossier.",
   "net_tools": "La prise en charge du réseau n’est pas installée (gvfs ou kio-fuse).",
   "net_server": "La connexion au serveur a échoué.",
-  "net_noshare": "Le dossier est introuvable sur le serveur."
+  "net_noshare": "Le dossier est introuvable sur le serveur.",
+  "partitions": "Partitions",
+  "partition_n": "Partition %1",
+  "boot": "Démarrage",
+  "part_closed": "Cette partition est réservée au système."
  },
  "it": {
   "ok": "OK",
@@ -1602,7 +1618,11 @@
   "net_denied": "Questo utente non ha accesso a questa cartella.",
   "net_tools": "Il supporto di rete non è installato (gvfs o kio-fuse).",
   "net_server": "Connessione al server non riuscita.",
-  "net_noshare": "La cartella non è stata trovata sul server."
+  "net_noshare": "La cartella non è stata trovata sul server.",
+  "partitions": "Partizioni",
+  "partition_n": "Partizione %1",
+  "boot": "Avvio",
+  "part_closed": "Questa partizione è riservata al sistema."
  },
  "de": {
   "ok": "OK",
@@ -1923,7 +1943,11 @@
   "net_denied": "Dieser Benutzer hat keinen Zugriff auf diesen Ordner.",
   "net_tools": "Die Netzwerkunterstützung ist nicht installiert (gvfs oder kio-fuse).",
   "net_server": "Die Verbindung zum Server ist fehlgeschlagen.",
-  "net_noshare": "Der Ordner wurde auf dem Server nicht gefunden."
+  "net_noshare": "Der Ordner wurde auf dem Server nicht gefunden.",
+  "partitions": "Partitionen",
+  "partition_n": "Partition %1",
+  "boot": "Start",
+  "part_closed": "Diese Partition ist für das System reserviert."
  },
  "nl": {
   "ok": "OK",
@@ -2244,7 +2268,11 @@
   "net_denied": "Deze gebruiker heeft geen toegang tot deze map.",
   "net_tools": "Netwerkondersteuning is niet geïnstalleerd (gvfs of kio-fuse).",
   "net_server": "De verbinding met de server is mislukt.",
-  "net_noshare": "De map is niet gevonden op de server."
+  "net_noshare": "De map is niet gevonden op de server.",
+  "partitions": "Partities",
+  "partition_n": "Partitie %1",
+  "boot": "Opstarten",
+  "part_closed": "Deze partitie is gereserveerd voor het systeem."
  },
  "pl": {
   "ok": "OK",
@@ -2565,7 +2593,11 @@
   "net_denied": "Ten użytkownik nie ma dostępu do tego folderu.",
   "net_tools": "Obsługa sieci nie jest zainstalowana (gvfs lub kio-fuse).",
   "net_server": "Połączenie z serwerem nie powiodło się.",
-  "net_noshare": "Nie znaleziono folderu na serwerze."
+  "net_noshare": "Nie znaleziono folderu na serwerze.",
+  "partitions": "Partycje",
+  "partition_n": "Partycja %1",
+  "boot": "Rozruch",
+  "part_closed": "Ta partycja jest zarezerwowana dla systemu."
  },
  "ru": {
   "ok": "ОК",
@@ -2886,7 +2918,11 @@
   "net_denied": "У этого пользователя нет доступа к этой папке.",
   "net_tools": "Поддержка сети не установлена (gvfs или kio-fuse).",
   "net_server": "Не удалось подключиться к серверу.",
-  "net_noshare": "Папка не найдена на сервере."
+  "net_noshare": "Папка не найдена на сервере.",
+  "partitions": "Разделы",
+  "partition_n": "Раздел %1",
+  "boot": "Загрузка",
+  "part_closed": "Этот раздел зарезервирован для системы."
  },
  "uk": {
   "ok": "OK",
@@ -3207,7 +3243,11 @@
   "net_denied": "Цей користувач не має доступу до цієї папки.",
   "net_tools": "Підтримку мережі не встановлено (gvfs або kio-fuse).",
   "net_server": "Не вдалося під’єднатися до сервера.",
-  "net_noshare": "Папку не знайдено на сервері."
+  "net_noshare": "Папку не знайдено на сервері.",
+  "partitions": "Розділи",
+  "partition_n": "Розділ %1",
+  "boot": "Завантаження",
+  "part_closed": "Цей розділ зарезервовано для системи."
  },
  "tr": {
   "ok": "Tamam",
@@ -3528,7 +3568,11 @@
   "net_denied": "Bu kullanıcının bu klasöre erişimi yok.",
   "net_tools": "Ağ desteği kurulu değil (gvfs veya kio-fuse).",
   "net_server": "Sunucuya bağlanılamadı.",
-  "net_noshare": "Klasör sunucuda bulunamadı."
+  "net_noshare": "Klasör sunucuda bulunamadı.",
+  "partitions": "Bölümler",
+  "partition_n": "Bölüm %1",
+  "boot": "Önyükleme",
+  "part_closed": "Bu bölüm sisteme ayrılmıştır."
  },
  "id": {
   "ok": "OK",
@@ -3849,7 +3893,11 @@
   "net_denied": "Pengguna ini tidak memiliki akses ke folder ini.",
   "net_tools": "Dukungan jaringan tidak terpasang (gvfs atau kio-fuse).",
   "net_server": "Koneksi ke server gagal.",
-  "net_noshare": "Folder tidak ditemukan di server."
+  "net_noshare": "Folder tidak ditemukan di server.",
+  "partitions": "Partisi",
+  "partition_n": "Partisi %1",
+  "boot": "Boot",
+  "part_closed": "Partisi ini dicadangkan untuk sistem."
  },
  "vi": {
   "ok": "OK",
@@ -4170,7 +4218,11 @@
   "net_denied": "Người dùng này không có quyền truy cập thư mục này.",
   "net_tools": "Chưa cài đặt hỗ trợ mạng (gvfs hoặc kio-fuse).",
   "net_server": "Kết nối đến máy chủ thất bại.",
-  "net_noshare": "Không tìm thấy thư mục trên máy chủ."
+  "net_noshare": "Không tìm thấy thư mục trên máy chủ.",
+  "partitions": "Phân vùng",
+  "partition_n": "Phân vùng %1",
+  "boot": "Khởi động",
+  "part_closed": "Phân vùng này dành riêng cho hệ thống."
  },
  "ar": {
   "ok": "موافق",
@@ -4491,7 +4543,11 @@
   "net_denied": "لا يملك هذا المستخدم حق الوصول إلى هذا المجلد.",
   "net_tools": "دعم الشبكة غير مثبت (gvfs أو kio-fuse).",
   "net_server": "فشل الاتصال بالخادم.",
-  "net_noshare": "لم يُعثر على المجلد في الخادم."
+  "net_noshare": "لم يُعثر على المجلد في الخادم.",
+  "partitions": "الأقسام",
+  "partition_n": "القسم %1",
+  "boot": "الإقلاع",
+  "part_closed": "هذا القسم محجوز للنظام."
  },
  "hi": {
   "ok": "ठीक है",
@@ -4812,7 +4868,11 @@
   "net_denied": "इस उपयोगकर्ता के पास इस फ़ोल्डर की पहुँच नहीं है।",
   "net_tools": "नेटवर्क समर्थन इंस्टॉल नहीं है (gvfs या kio-fuse)।",
   "net_server": "सर्वर से कनेक्शन विफल रहा।",
-  "net_noshare": "सर्वर पर फ़ोल्डर नहीं मिला।"
+  "net_noshare": "सर्वर पर फ़ोल्डर नहीं मिला।",
+  "partitions": "विभाजन",
+  "partition_n": "विभाजन %1",
+  "boot": "बूट",
+  "part_closed": "यह विभाजन सिस्टम के लिए आरक्षित है।"
  },
  "ja": {
   "ok": "OK",
@@ -5133,7 +5193,11 @@
   "net_denied": "このユーザーにはこのフォルダーへのアクセス権がありません。",
   "net_tools": "ネットワークサポートがインストールされていません (gvfsまたはkio-fuse)。",
   "net_server": "サーバーへの接続に失敗しました。",
-  "net_noshare": "サーバーにフォルダーが見つかりませんでした。"
+  "net_noshare": "サーバーにフォルダーが見つかりませんでした。",
+  "partitions": "パーティション",
+  "partition_n": "パーティション %1",
+  "boot": "ブート",
+  "part_closed": "このパーティションはシステム用に予約されています。"
  },
  "ko": {
   "ok": "확인",
@@ -5454,7 +5518,11 @@
   "net_denied": "이 사용자는 이 폴더에 액세스할 수 없습니다.",
   "net_tools": "네트워크 지원이 설치되어 있지 않습니다(gvfs 또는 kio-fuse).",
   "net_server": "서버에 연결하지 못했습니다.",
-  "net_noshare": "서버에서 폴더를 찾을 수 없습니다."
+  "net_noshare": "서버에서 폴더를 찾을 수 없습니다.",
+  "partitions": "파티션",
+  "partition_n": "파티션 %1",
+  "boot": "부팅",
+  "part_closed": "이 파티션은 시스템용으로 예약되어 있습니다."
  },
  "zh": {
   "ok": "确定",
@@ -5775,6 +5843,10 @@
   "net_denied": "此用户无权访问此文件夹。",
   "net_tools": "未安装网络支持（gvfs 或 kio-fuse）。",
   "net_server": "连接服务器失败。",
-  "net_noshare": "在服务器上找不到该文件夹。"
+  "net_noshare": "在服务器上找不到该文件夹。",
+  "partitions": "分区",
+  "partition_n": "分区 %1",
+  "boot": "启动",
+  "part_closed": "此分区为系统保留。"
  }
 }

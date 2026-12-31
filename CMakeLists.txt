@@ -27,4 +27,8 @@ add_test(NAME tests COMMAND tests)
 
 install(TARGETS tuxfiles DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(FILES data/io.github.ramosbiro.TuxFiles.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+option(TUXFILES_NO_PASSWORD "Administrators open the partitions of this computer without the password" ON)
+if(TUXFILES_NO_PASSWORD)
+    install(FILES data/49-tuxfiles.rules DESTINATION ${CMAKE_INSTALL_DATADIR}/polkit-1/rules.d)
+endif()
 install(FILES data/io.github.ramosbiro.TuxFiles.svg DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps)

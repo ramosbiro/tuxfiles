@@ -96,7 +96,26 @@ ApplicationWindow {
     function name(n) { return n[0] === "@" ? t(n.slice(1)) : n }
     function why(w) { return w[0] === "@" ? t("err_" + w.slice(1)) : w }
     function server(path) { for (const s of servers.list) if (s.path && (path + "/").startsWith(s.path + "/")) return s; return null }
-    function where(path) { const s = server(path); return s && s.path === path ? s.name : path === "computer:" ? t("computer") : path === "trash:" ? t("trash") : path === app.home ? t("home") : path === "/" ? t("system") : path.split("/").pop() }
+    function where(path) { const s = server(path); return s && s.path === path ? s.name : path === "computer:" ? t("computer") : path === "trash:" ? t("trash") : path === app.home ? t("home") : path.startsWith("computer:/") ? diskName(diskAt(path)) : partAt(path) ? partName(partAt(path)) : path === "/" ? t("system") : path.split("/").pop() }
+    // the computer has disks, the disks have partitions, and the files are in them
+    readonly property var disks: {
+        const all = []
+        for (const p of places.list) {
+            if (p.kind === "network") continue
+            const key = p.disk || p.id
+            let d = all.find(x => x.key === key)
+            if (!d) all.push(d = {key: key, name: p.diskName, kind: p.kind, total: p.diskTotal || p.total, out: p.out, parts: []})
+            d.parts.push(p)
+        }
+        // a pen drive or a disc with one partition only, or a disk with none, goes right to the files
+        for (const d of all) { d.straight = d.parts.length === 1 && (d.out || !d.parts[0].part); d.path = "computer:/" + d.key }
+        return all
+    }
+    function diskAt(path) { return disks.find(d => d.path === path) || null }
+    function partAt(path) { return places.list.find(p => p.kind !== "network" && p.path === path) || null }
+    function partName(p) { return p.name === "@disk" || p.name === "@removable" ? (p.part ? t("partition_n").arg(p.part) : t(p.name.slice(1))) : name(p.name) }
+    function diskName(d) { return !d ? t("disk") : d.straight && d.parts[0].name[0] !== "@" ? d.parts[0].name : d.name || t(d.out ? "removable" : "disk") }
+    function above(p) { const d = disks.find(x => x.parts.some(y => y.id === p.id)); return d && !d.straight ? d.path : "computer:" }
     function lasts(s) { return s < 60 ? t("seconds_left").arg(Math.max(1, s)) : s < 3600 ? t("minutes_left").arg(Math.round(s / 60)) : t("hours_left").arg((s / 3600).toFixed(1)) }
     function diskGlyph(kind) { return ({usb: "device-usb", disc: "disc", network: "server"})[kind] || "server-2" }
     function sorry(title, body) { sheet.show({title: title, body: body, answers: [{text: t("ok"), main: true}]}) }
@@ -118,7 +137,7 @@ ApplicationWindow {
     // what is let go here: by itself between disks it is a copy; in the same one nobody knows, and it is asked
     function dropped(urls, to) {
         const p = app.local(urls).filter(x => x !== to && !(to + "/").startsWith(x + "/")), keys = app.keys()
-        if (!p.length || to === "computer:") return
+        if (!p.length || to.startsWith("computer:")) return
         if (to === "trash:") return work.bin(p)
         const same = p.filter(x => app.parentOf(x) === to)
         if (keys & Qt.ControlModifier) return work.copy(p, to)
@@ -138,8 +157,8 @@ ApplicationWindow {
 
     // what is done
     function go(path) { page.go(path) }
-    function up() { const to = page.computer ? "" : page.screen || page.bin || page.path === "/" ? "computer:" : app.parentOf(page.path); page.go(to) }
-    function enter(disk) { if (disk.path) page.go(disk.path); else places.mount(disk.id) }
+    function up() { const to = page.path === "computer:" ? "" : page.screen || page.bin ? "computer:" : partAt(page.path) ? above(partAt(page.path)) : page.path === "/" ? "computer:" : app.parentOf(page.path); page.go(to) }
+    function enter(disk) { if (disk.closed) sorry(partName(disk), t("part_closed")); else if (disk.path) page.go(disk.path); else places.mount(disk.id) }
     function chosen_() { return folder && !page.screen ? folder.paths() : [] }
     function copy(cut) { const p = chosen_(); if (p.length && !(page.bin && cut)) app.put(p, cut) }
     function paste() { if (!inFolder) return; const it = app.take(); if (!it.paths || !it.paths.length) return; if (it.cut) work.move(it.paths, page.path); else work.copy(it.paths, page.path) }
@@ -285,7 +304,7 @@ ApplicationWindow {
             Tool { glyph: "menu-2"; hint: win.t("side"); visible: win.width < 760 || !win.showSide; onClicked: drawer.open() }
             Tool { glyph: "arrow-left"; hint: win.t("back"); enabled: win.page && win.page.back.length > 0; onClicked: win.page.goBack() }
             Tool { glyph: "arrow-right"; hint: win.t("forward"); enabled: win.page && win.page.forth.length > 0; onClicked: win.page.goForth() }
-            Tool { glyph: "arrow-up"; hint: win.t("up"); enabled: win.page && !win.page.computer; onClicked: win.up() }
+            Tool { glyph: "arrow-up"; hint: win.t("up"); enabled: win.page && win.page.path !== "computer:"; onClicked: win.up() }
             Tool { glyph: "home"; hint: win.t("home") + "  (Alt+Home)"; lit: win.page && win.page.path === app.home; onClicked: win.go(app.home) }
             Rectangle {
                 id: trail
@@ -302,10 +321,15 @@ ApplicationWindow {
                     model: {
                         if (!win.page) return []
                         const p = win.page.path
+                        if (p.startsWith("computer:/")) return ["computer:", p]
                         if (!p.startsWith("/")) return [p]
                         const all = [], home = app.home, far = win.server(p)
                         let at = p
-                        while (at) { all.unshift(at); if (at === home || at === "/" || (far && at === far.path)) break; at = app.parentOf(at) }
+                        while (at) { all.unshift(at); if (at === home || (far && at === far.path)) return all
+                            const part = win.partAt(at)
+                            if (part) { const up = win.above(part); return (up === "computer:" ? [up] : ["computer:", up]).concat(all) }
+                            if (at === "/") return ["computer:"].concat(all)
+                            at = app.parentOf(at) }
                         return all
                     }
                     delegate: Row {
@@ -368,7 +392,7 @@ ApplicationWindow {
 
         RowLayout {
             Layout.fillWidth: true; Layout.fillHeight: true; spacing: 0
-            Side { Layout.preferredWidth: win.sideWidth; Layout.fillHeight: true; visible: win.showSide && win.width >= 760; here: win.page ? win.page.path : ""; onGo: path => win.go(path); onGoNew: path => { if (path) win.openTab(path) } }
+            Side { Layout.preferredWidth: win.sideWidth; Layout.fillHeight: true; visible: win.showSide && win.width >= 760; here: !win.page ? "" : win.page.computer ? "computer:" : win.page.path; onGo: path => win.go(path); onGoNew: path => { if (path) win.openTab(path) } }
             Rectangle { Layout.preferredWidth: win.rim; Layout.fillHeight: true; color: win.line; visible: win.showSide && win.width >= 760 }
             ColumnLayout {
             spacing: 0; visible: win.width >= 760 || !win.showSettings
@@ -473,7 +497,7 @@ ApplicationWindow {
         }
     }
 
-    Drawer { id: drawer; width: 250; height: win.height; background: Rectangle { color: win.panel; Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: win.line } } Side { anchors.fill: parent; here: win.page ? win.page.path : ""; onGo: path => { drawer.close(); win.go(path) } } }
+    Drawer { id: drawer; width: 250; height: win.height; background: Rectangle { color: win.panel; Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: win.line } } Side { anchors.fill: parent; here: !win.page ? "" : win.page.computer ? "computer:" : win.page.path; onGo: path => { drawer.close(); win.go(path) } } }
     Sheet { id: sheet }
     Chooser { id: chooser }
     Join { id: join }

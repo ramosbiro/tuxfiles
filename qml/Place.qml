@@ -7,7 +7,7 @@ FocusScope {
     property string path
     property var back: []
     property var forth: []
-    readonly property bool computer: path === "computer:"
+    readonly property bool computer: path.startsWith("computer:")
     readonly property bool screen: computer   // it shows no files
     readonly property bool bin: path === "trash:"
     readonly property alias folder: dir
@@ -43,7 +43,7 @@ FocusScope {
     function focusHere() { if (computer) comp.forceActiveFocus(); else shown.forceActiveFocus() }
 
     Folder { id: dir; hidden: win.showHidden; sort: win.sort; down: win.sortDown }
-    Computer { id: comp; anchors.fill: parent; visible: me.computer; onGo: path => me.go(path) }
+    Computer { id: comp; anchors.fill: parent; visible: me.computer; at: me.path; onGo: path => me.go(path) }
     Files {
         id: shown
         anchors.fill: parent; visible: !me.screen; folder: dir; lines: win.lines || dir.seek !== ""; zoom: win.zoom; focus: true
