@@ -1,27 +1,36 @@
 import QtQuick
 import QtQuick.Controls
 
-/** A colour: the ready ones, any other, and words such as "as the system" where they make sense: [["", "System"], ["auto", "Same as the icons"]]. */
-Flow {
+/** A colour: first the words (as the system, same as the icons), then the colours, then any other. */
+Card {
     id: me
     property string value
     property var words: []
+    property bool wide: false
     signal picked(string value)
-    readonly property var ready: ["#3daee9", "#4c8dff", "#7c5cff", "#c05cff", "#ff5c9a", "#f0525a", "#ff8a3d", "#ffc53d", "#5ccf6b", "#2fe3c2", "#9aa4b2"]
-    readonly property bool odd: value !== "" && value !== "auto" && ready.indexOf(value) < 0
-    spacing: 8; opacity: enabled ? 1 : 0.4
-    Pills { visible: me.words.length > 0; options: me.words; value: me.value; onPicked: v => me.picked(v) }
-    Repeater {
-        model: me.ready
-        AbstractButton {
-            id: dot
-            required property string modelData
-            width: 34; height: 34; Accessible.name: modelData
-            background: Rectangle { radius: 17; color: "transparent"; border.width: me.value === dot.modelData || dot.activeFocus ? 2 : 0; border.color: win.ink; Rectangle { anchors { fill: parent; margins: 5 } radius: 12; color: dot.modelData } }
-            onClicked: me.picked(modelData)
+    readonly property var few: ["#3daee9", "#4c8dff", "#7c5cff", "#c05cff", "#ff5c9a", "#f0525a", "#ff8a3d", "#ffc53d", "#5ccf6b", "#2fe3c2", "#9aa4b2", "#ffffff", "#000000"]
+    readonly property var more: ["#0ea5e9", "#1d4ed8", "#4338ca", "#7e22ce", "#a21caf", "#be185d", "#b91c1c", "#c2410c", "#b45309", "#a16207", "#4d7c0f", "#15803d", "#0f766e", "#155e75", "#334155", "#1f2937", "#93c5fd", "#c4b5fd", "#f0abfc", "#fda4af", "#fdba74", "#fde68a", "#bef264", "#86efac", "#99f6e4", "#a5f3fc", "#e2e8f0", "#78716c", "#44403c", "#0b1220", "#12181f"]
+    readonly property bool odd: value[0] === "#" && few.indexOf(value) < 0 && (!wide || more.indexOf(value) < 0)
+    Words { visible: me.words.length > 0; options: me.words; value: me.value; onPicked: v => me.picked(v) }
+    Grid {
+        id: grid
+        readonly property real cell: (width - 7 * 8) / 8
+        width: parent.width; columns: 8; spacing: 8
+        component Dot: AbstractButton {
+            property color of
+            property bool on: false
+            width: grid.cell; height: width; hoverEnabled: true
+            background: Rectangle { radius: win.r(11); color: parent.of; border.width: 1; border.color: win.mix(parent.of, win.ink, 0.25); Rectangle { visible: parent.parent.on || parent.parent.activeFocus; anchors { fill: parent; margins: -3 } radius: parent.radius + 3; color: "transparent"; border.width: 2; border.color: win.ink } }
         }
+        Repeater { model: me.few; Dot { required property string modelData; of: modelData; on: me.value === modelData; Accessible.name: modelData; onClicked: me.picked(modelData) } }
+        Dot {
+            of: me.odd ? me.value : win.card; on: me.odd; Accessible.name: win.t("other_colour")
+            Canvas { visible: !me.odd; anchors { fill: parent; margins: 1 } onPaint: { const x = getContext("2d"), g = x.createConicalGradient(width / 2, height / 2, 0), r = Math.min(win.r(10), width / 2); ["#f00", "#f0f", "#00f", "#0ff", "#0f0", "#ff0", "#f00"].forEach((c, i) => g.addColorStop(i / 6, c)); x.fillStyle = g; x.beginPath(); x.roundedRect(0, 0, width, height, r, r); x.fill() } }
+            onClicked: { map.start(me.value[0] === "#" ? me.value : "" + win.main); map.open() }
+        }
+        Repeater { model: me.wide ? me.more : []; Dot { required property string modelData; of: modelData; on: me.value === modelData; Accessible.name: modelData; onClicked: me.picked(modelData) } }
+        Dot { of: win.card; Accessible.name: win.t("all_colours"); Glyph { anchors.centerIn: parent; name: me.wide ? "chevron-up" : "chevron-down" } onClicked: me.wide = !me.wide }
     }
-    Tool { glyph: me.odd ? "" : "plus"; hint: win.t("other_colour"); width: 34; implicitHeight: 34; lit: true; onClicked: { map.start(me.value[0] === "#" ? me.value : "" + win.accent); map.open() } Rectangle { visible: me.odd; anchors.centerIn: parent; width: 22; height: 22; radius: 11; color: me.odd ? me.value : "transparent" } }
 
     Popup {
         id: map
@@ -33,7 +42,7 @@ Flow {
         function tell() { hex.text = ("" + now).slice(-6).padStart(7, "#"); me.picked(hex.text) }
         parent: Overlay.overlay; anchors.centerIn: parent; width: 296; padding: 16; modal: true
         Overlay.modal: Rectangle { color: "transparent" }
-        background: Rectangle { radius: win.r(16); color: win.panel; border.width: 1; border.color: win.line }
+        background: Rectangle { radius: win.r(16); color: win.card; border.width: 1; border.color: win.line }
         contentItem: Column {
             spacing: 14
             Rectangle {

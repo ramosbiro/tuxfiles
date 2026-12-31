@@ -2,6 +2,6 @@
 <file>texts.json</file><file>glyphs.json</file><file alias="icon.svg">io.github.ramosbiro.TuxFiles.svg</file>
 <file alias="qml/Main.qml">../qml/Main.qml</file><file alias="qml/Glyph.qml">../qml/Glyph.qml</file><file alias="qml/Tool.qml">../qml/Tool.qml</file>
 <file alias="qml/Place.qml">../qml/Place.qml</file><file alias="qml/Computer.qml">../qml/Computer.qml</file><file alias="qml/Files.qml">../qml/Files.qml</file>
-<file alias="qml/Side.qml">../qml/Side.qml</file><file alias="qml/Sheet.qml">../qml/Sheet.qml</file><file alias="qml/Choice.qml">../qml/Choice.qml</file><file alias="qml/Settings.qml">../qml/Settings.qml</file><file alias="qml/Colour.qml">../qml/Colour.qml</file><file alias="qml/Range.qml">../qml/Range.qml</file><file alias="qml/Toggle.qml">../qml/Toggle.qml</file><file alias="qml/Pills.qml">../qml/Pills.qml</file><file alias="qml/Press.qml">../qml/Press.qml</file>
+<file alias="qml/Side.qml">../qml/Side.qml</file><file alias="qml/Sheet.qml">../qml/Sheet.qml</file><file alias="qml/Choice.qml">../qml/Choice.qml</file><file alias="qml/Settings.qml">../qml/Settings.qml</file><file alias="qml/Colour.qml">../qml/Colour.qml</file><file alias="qml/Bar.qml">../qml/Bar.qml</file><file alias="qml/Card.qml">../qml/Card.qml</file><file alias="qml/Toggle.qml">../qml/Toggle.qml</file><file alias="qml/Words.qml">../qml/Words.qml</file><file alias="qml/Press.qml">../qml/Press.qml</file>
 <file alias="qml/Tasks.qml">../qml/Tasks.qml</file>
 </qresource></RCC>

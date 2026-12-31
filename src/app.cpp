@@ -232,8 +232,9 @@ QImage Glyphs::requestImage(const QString &id, QSize *size, const QSize &wanted)
     const QString colour = QStringLiteral("#") + id.section(QLatin1Char('/'), 1, 1), detail = QStringLiteral("#") + id.section(QLatin1Char('/'), 2, 2);
     const QStringList shapes = m_shapes.value(id.section(QLatin1Char('/'), 0, 0));
     QByteArray svg = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\">";
+    const double more = id.section(QLatin1Char('/'), 3, 3).toDouble();
     for (int i = 0; i < shapes.size(); ++i)
-        svg += "<path fill=\"" + (i && detail.size() > 1 ? detail : colour).toUtf8() + "\" d=\"" + shapes[i].toUtf8() + "\"/>";
+        svg += (more ? "<path stroke-linejoin=\"round\" stroke-width=\"" + QByteArray::number(std::abs(more)) + "\" stroke=\"" + (i && detail.size() > 1 ? detail : colour).toUtf8() + "\" fill=\"" : QByteArray("<path fill=\"")) + (i && detail.size() > 1 ? detail : colour).toUtf8() + "\" d=\"" + shapes[i].toUtf8() + "\"/>";
     QImage image(side, side, QImage::Format_ARGB32_Premultiplied);
     image.fill(Qt::transparent);
     QPainter p(&image);

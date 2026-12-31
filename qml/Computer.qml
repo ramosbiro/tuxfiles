@@ -7,7 +7,7 @@ Flickable {
     contentHeight: all.height + 40; clip: true
     ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
 
-    component Head: Label { topPadding: 6; color: win.dim; font.pixelSize: 13 }
+    component Head: Label { topPadding: 6; color: win.dim; font.pixelSize: win.px(13) }
     component Card: AbstractButton {
         id: c
         property string glyph
@@ -27,7 +27,7 @@ Flickable {
                     visible: c.used >= 0; width: parent.width; height: 6; radius: 3; color: win.soft
                     Rectangle { width: Math.max(6, parent.width * Math.min(1, c.used)); height: 6; radius: 3; color: c.used >= 0.9 ? win.red : win.accent }
                 }
-                Label { visible: c.note; width: parent.width; text: c.note; elide: Text.ElideRight; color: win.dim; font.pixelSize: 12 }
+                Label { visible: c.note; width: parent.width; text: c.note; elide: Text.ElideRight; color: win.dim; font.pixelSize: win.px(12) }
             }
         }
         Tool { visible: c.leaves; anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter } glyph: "player-eject"; hint: win.t("eject"); onClicked: c.leave() }

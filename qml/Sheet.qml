@@ -21,7 +21,7 @@ Popup {
     onClosed: { const c = closing; closing = null; if (c) c() }
     contentItem: Column {
         spacing: 14
-        Label { width: parent.width; text: me.title; color: win.ink; font.pixelSize: 17; font.weight: Font.DemiBold; wrapMode: Text.Wrap }
+        Label { width: parent.width; text: me.title; color: win.ink; font.pixelSize: win.px(17); font.weight: Font.DemiBold; wrapMode: Text.Wrap }
         Label { width: parent.width; text: me.body; visible: text; color: win.dim; wrapMode: Text.Wrap; lineHeight: 1.25; textFormat: Text.PlainText; maximumLineCount: 14; elide: Text.ElideRight }
         CheckBox {
             id: box

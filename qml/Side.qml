@@ -26,7 +26,7 @@ Flickable {
         TapHandler { acceptedButtons: Qt.MiddleButton; onTapped: me.goNew(l.path) }
         onClicked: if (path) me.go(path)
     }
-    component Head: Label { leftPadding: 8; topPadding: 14; bottomPadding: 4; color: win.dim; font.pixelSize: 12 }
+    component Head: Label { leftPadding: 8; topPadding: 14; bottomPadding: 4; color: win.dim; font.pixelSize: win.px(12) }
 
     Column {
         id: all

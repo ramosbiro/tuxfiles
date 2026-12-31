@@ -202,7 +202,7 @@ Item {
         contentItem: Item {
             Row {
                 spacing: 4; anchors.verticalCenter: parent.verticalCenter; x: h.atEnd ? parent.width - width : 0
-                Label { text: h.text; color: h.hovered ? win.ink : win.dim; font.pixelSize: 12 }
+                Label { text: h.text; color: h.hovered ? win.ink : win.dim; font.pixelSize: win.px(12) }
                 Glyph { side: 13; visible: h.sort && me.folder.sort === h.sort; name: me.folder.down ? "chevron-down" : "chevron-up"; ink: win.dim }
             }
         }

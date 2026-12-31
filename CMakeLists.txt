@@ -15,8 +15,8 @@ target_link_libraries(core PUBLIC Qt6::Core Qt6::Gui Qt6::DBus Qt6::Qml)
 target_include_directories(core PUBLIC src)
 target_compile_options(core PRIVATE -Wall -Wextra)
 
-add_executable(tuxfiles src/main.cpp src/app.cpp src/app.h data/resources.qrc)
-target_link_libraries(tuxfiles PRIVATE core Qt6::Widgets Qt6::Qml Qt6::Quick Qt6::QuickControls2 Qt6::Svg Qt6::Network)
+add_executable(tuxfiles src/main.cpp src/app.cpp src/app.h src/haze.cpp src/haze.h data/resources.qrc)
+target_link_libraries(tuxfiles PRIVATE core Qt6::Widgets Qt6::Qml Qt6::Quick Qt6::QuickControls2 Qt6::Svg Qt6::Network Qt6::DBus)
 target_compile_definitions(tuxfiles PRIVATE VERSION="${PROJECT_VERSION}")
 target_compile_options(tuxfiles PRIVATE -Wall -Wextra)
 

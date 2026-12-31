@@ -8,7 +8,7 @@ FocusScope {
     property var back: []
     property var forth: []
     readonly property bool computer: path === "computer:"
-    readonly property bool screen: computer || path === "settings:"   // it shows no files
+    readonly property bool screen: computer   // it shows no files
     readonly property bool bin: path === "trash:"
     readonly property alias folder: dir
     readonly property alias files: shown
@@ -38,11 +38,10 @@ FocusScope {
         if (it.dir) go(it.path)
         else if (!app.open(it.path)) win.sorry(win.t("cannot_open"), it.path)
     }
-    function focusHere() { if (computer) comp.forceActiveFocus(); else if (screen) own.forceActiveFocus(); else shown.forceActiveFocus() }
+    function focusHere() { if (computer) comp.forceActiveFocus(); else shown.forceActiveFocus() }
 
     Folder { id: dir; hidden: win.showHidden; sort: win.sort; down: win.sortDown }
     Computer { id: comp; anchors.fill: parent; visible: me.computer; onGo: path => me.go(path) }
-    Loader { id: own; anchors.fill: parent; active: me.path === "settings:"; visible: active; source: "Settings.qml" }
     Files {
         id: shown
         anchors.fill: parent; visible: !me.screen; folder: dir; lines: win.lines; zoom: win.zoom; focus: true

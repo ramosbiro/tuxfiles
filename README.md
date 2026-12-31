@@ -15,7 +15,7 @@ A file manager of its own, the same on every Linux: Debian, Ubuntu, Fedora, Arch
 - **Trash**, the same one the other programs use, with restore.
 - Mouse, keyboard and touch.
 
-- **Settings** for everything: colours, the folders and icons, corners, borders, opacity, which buttons are shown, how it behaves, language and shortcuts.
+- **Settings** on the side, with the window itself as the preview: colours, icons, opacity, blur, borders, corners, font, layout, behaviour, language and shortcuts, with undo.
 
 ## With TuxStyle
 

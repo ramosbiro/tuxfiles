@@ -21,9 +21,9 @@ Rectangle {
             }
         }
         Rectangle { width: parent.width; height: 6; radius: 3; color: win.soft; Rectangle { width: Math.max(6, parent.width * work.part); height: 6; radius: 3; color: win.accent } }
-        Label { width: parent.width; elide: Text.ElideMiddle; text: work.file; color: win.dim; font.pixelSize: 12 }
+        Label { width: parent.width; elide: Text.ElideMiddle; text: work.file; color: win.dim; font.pixelSize: win.px(12) }
         Label {
-            width: parent.width; elide: Text.ElideRight; color: win.dim; font.pixelSize: 12
+            width: parent.width; elide: Text.ElideRight; color: win.dim; font.pixelSize: win.px(12)
             text: [Math.floor(work.part * 100) + "%", work.speed > 0 && !work.paused ? app.size(work.speed) + "/s" : "", work.left >= 0 && !work.paused ? win.lasts(work.left) : "", work.waiting ? win.t("waiting").arg(work.waiting) : ""].filter(x => x).join("  ·  ")
         }
     }

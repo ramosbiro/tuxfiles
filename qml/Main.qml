@@ -7,7 +7,13 @@ ApplicationWindow {
     width: app.setting("width", 1180); height: app.setting("height", 740); minimumWidth: 420; minimumHeight: 360
     visible: true
     title: page ? where(page.path) : "TuxFiles"
-    color: Qt.alpha(ground, look.air / 100)
+    color: Qt.alpha(ground, look.air * look.glass / 10000)
+    contentItem.opacity: look.glass / 100
+    readonly property int hazy: skin.follows ? -1 : look.haze
+    onHazyChanged: haze.set(win, hazy)
+    readonly property real letter: look.font_s || Qt.application.font.pointSize
+    function px(n) { return Math.round(n * letter / Qt.application.font.pointSize) }
+    font.pointSize: letter; font.family: look.font || Qt.application.font.family
 
     // colours: from the system, black where it is dark, or as the look says; what is not said is made from the ground and the ink
     SystemPalette { id: sys }
@@ -19,10 +25,13 @@ ApplicationWindow {
     function r(n) { return Math.min(n * look.curve / 16, n + 8) }
     readonly property color ground: look.paper === "auto" ? mix(dark ? "#08090b" : "#ffffff", main, dark ? 0.16 : 0.13) : look.paper || (dark ? "#000000" : "#ffffff")
     readonly property bool deep: ground.hslLightness < 0.5   // what is written has to be seen on it
-    readonly property color ink: pick(look.ink, deep ? "#f2f2f3" : "#161618")
+    readonly property color ink: mix(ground, pick(look.ink, deep ? "#f2f2f3" : "#161618"), look.tx_o / 100)
     readonly property color panel: mix(ground, deep ? "#f2f2f3" : "#161618", deep ? 0.05 : 0.03)
+    readonly property color card: mix(ground, deep ? "#f2f2f3" : "#161618", deep ? 0.085 : 0.0)
+    readonly property color sheetColour: mix(ground, deep ? "#f2f2f3" : "#161618", deep ? 0.045 : 0.045)
+    readonly property color edgeLine: mix(ground, deep ? "#f2f2f3" : "#161618", deep ? 0.19 : 0.17)
     readonly property color dim: mix(ground, ink, deep ? 0.64 : 0.68)
-    readonly property color line: pick(look.line, mix(ground, deep ? "#f2f2f3" : "#161618", deep ? 0.17 : 0.15))
+    readonly property color line: Qt.alpha(pick(look.line, mix(ground, deep ? "#f2f2f3" : "#161618", deep ? 0.17 : 0.15)), look.line_o / 100)
     readonly property color soft: mix(ground, deep ? "#f2f2f3" : "#161618", deep ? 0.115 : 0.08)
     readonly property color over: mix(ground, deep ? "#f2f2f3" : "#161618", deep ? 0.085 : 0.06)
     readonly property color press: mix(ground, deep ? "#f2f2f3" : "#161618", deep ? 0.15 : 0.12)
@@ -31,7 +40,8 @@ ApplicationWindow {
     readonly property color overAccent: light(accent) > 0.24 ? "#000000" : "#ffffff"
     readonly property color chosen: Qt.alpha(accent, deep ? 0.24 : 0.16)
     readonly property color red: deep ? "#f0525a" : "#c92a35"
-    readonly property color detail: pick(look.glyph, ink)
+    readonly property color sign: pick(look.lines_c, ink)     // the icons of the buttons
+    readonly property color detail: pick(look.glyph, sign)
     readonly property real rim: look.rim
 
     // what is remembered
@@ -52,6 +62,8 @@ ApplicationWindow {
     property bool askTrash: app.setting("askTrash", false)
     property bool thumbs: app.setting("thumbs", true)
     property bool showSide: app.setting("side", true)
+    property real sideWidth: app.setting("sideWidth", 212)
+    onSideWidthChanged: app.keep("sideWidth", sideWidth)
     property bool showStatus: app.setting("status", true)
     property bool named: app.setting("words", true)                // next to the drawings of the buttons
     property string hiddenTools: app.setting("hiddenTools", "")    // the buttons that were taken away: "cut copy"
@@ -67,9 +79,10 @@ ApplicationWindow {
     onHiddenToolsChanged: app.keep("hiddenTools", hiddenTools)
     function restoreAll() {
         lines = false; zoom = 72; showHidden = false; showDetails = true; sort = "name"; sortDown = false; first = "computer"; oneClick = false; askTrash = false; thumbs = true
-        showSide = true; showStatus = true; named = true; hiddenTools = ""; app.speak(""); skin.reset(); skin.follows = true
+        showSide = true; showStatus = true; named = true; hiddenTools = ""; sideWidth = 212; app.speak(""); skin.reset()
     }
-    function settings() { for (let i = 0; i < tabs.count; ++i) if (pages.itemAt(i).path === "settings:") { bar.now = i; return } openTab("settings:") }
+    property bool showSettings: false
+    function settings() { showSettings = !showSettings; if (!showSettings && page) page.focusHere() }
     onClosing: event => {
         if (work.busy) {
             event.accepted = false
@@ -82,7 +95,7 @@ ApplicationWindow {
     function t(key) { return app.texts[key] || key }
     function name(n) { return n[0] === "@" ? t(n.slice(1)) : n }
     function why(w) { return w[0] === "@" ? t("err_" + w.slice(1)) : w }
-    function where(path) { return path === "computer:" ? t("computer") : path === "trash:" ? t("trash") : path === "settings:" ? t("settings") : path === app.home ? t("home") : path === "/" ? t("system") : path.split("/").pop() }
+    function where(path) { return path === "computer:" ? t("computer") : path === "trash:" ? t("trash") : path === app.home ? t("home") : path === "/" ? t("system") : path.split("/").pop() }
     function lasts(s) { return s < 60 ? t("seconds_left").arg(Math.max(1, s)) : s < 3600 ? t("minutes_left").arg(Math.round(s / 60)) : t("hours_left").arg((s / 3600).toFixed(1)) }
     function diskGlyph(kind) { return ({usb: "device-usb", disc: "disc", network: "server"})[kind] || "server-2" }
     function sorry(title, body) { sheet.show({title: title, body: body, answers: [{text: t("ok"), main: true}]}) }
@@ -99,7 +112,7 @@ ApplicationWindow {
         tabs.remove(i)
         bar.now = Math.min(now > i ? now - 1 : now, tabs.count - 1)
     }
-    Component.onCompleted: { if (app.start.length) app.start.forEach(p => openTab(p)); else openTab(first === "home" ? app.home : first === "last" ? app.reach(app.setting("last", ""), "") || "computer:" : "computer:") }
+    Component.onCompleted: { const all = app.start.filter(p => p !== "settings:"); showSettings = all.length < app.start.length; haze.set(win, hazy); if (all.length) all.forEach(p => openTab(p)); else openTab(first === "home" ? app.home : first === "last" ? app.reach(app.setting("last", ""), "") || "computer:" : "computer:") }
 
     // what is done
     function go(path) { page.go(path) }
@@ -225,7 +238,7 @@ ApplicationWindow {
                         text: its ? win.where(its.path) : ""
                         background: Rectangle { radius: win.r(12); color: tab.on ? win.soft : tab.hovered ? win.over : "transparent"; border.color: win.line; border.width: tab.on ? 1 : 0 }
                         contentItem: Item {
-                            Glyph { x: 6; anchors.verticalCenter: parent.verticalCenter; side: 16; name: tab.its ? (tab.its.path === "settings:" ? "settings" : tab.its.computer ? "device-desktop" : tab.its.bin ? "trash" : tab.its.path === app.home ? "home" : "folder") : "" }
+                            Glyph { x: 6; anchors.verticalCenter: parent.verticalCenter; side: 16; name: tab.its ? (tab.its.computer ? "device-desktop" : tab.its.bin ? "trash" : tab.its.path === app.home ? "home" : "folder") : "" }
                             Label { anchors { left: parent.left; leftMargin: 30; right: parent.right; rightMargin: 28; verticalCenter: parent.verticalCenter } text: tab.text; elide: Text.ElideRight; color: tab.on ? win.ink : win.dim }
                         }
                         Tool { anchors { right: parent.right; rightMargin: 4; verticalCenter: parent.verticalCenter } visible: tab.on || tab.hovered; implicitHeight: 28; implicitWidth: 28; glyph: "x"; hint: win.t("close_tab"); onClicked: win.closeTab(tab.index) }
@@ -236,7 +249,7 @@ ApplicationWindow {
                 Tool { glyph: "plus"; hint: win.t("new_tab"); onClicked: win.openTab("computer:") }
             }
         }
-        Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 1; color: win.line }
+        Rectangle { Layout.fillWidth: true; Layout.preferredHeight: win.rim; color: win.line }
 
         // where it is
         RowLayout {
@@ -304,7 +317,7 @@ ApplicationWindow {
             readonly property bool tight: win.width < 980 || !win.named
             Layout.fillWidth: true; Layout.leftMargin: 8; Layout.rightMargin: 8; Layout.bottomMargin: 6; spacing: 2
             Tool { glyph: "plus"; text: win.t("new"); enabled: win.inFolder; onClicked: fresh.popup(this, 0, height + 4) }
-            Rectangle { Layout.preferredWidth: 1; Layout.preferredHeight: 20; Layout.margins: 6; color: win.line }
+            Rectangle { Layout.preferredWidth: win.rim; Layout.preferredHeight: 20; Layout.margins: 6; color: win.line }
             Tool { glyph: "cut"; hint: win.t("cut"); visible: win.has("cut"); enabled: win.many > 0 && win.inFolder; onClicked: win.copy(true) }
             Tool { glyph: "copy"; hint: win.t("copy"); visible: win.has("copy"); enabled: win.many > 0; onClicked: win.copy(false) }
             Tool { glyph: "clipboard"; hint: win.t("paste"); visible: win.has("paste"); enabled: win.inFolder && app.canPaste; onClicked: win.paste() }
@@ -312,23 +325,23 @@ ApplicationWindow {
             Tool { glyph: "trash"; hint: win.t("to_trash"); enabled: win.many > 0; visible: win.has("trash") && (!win.page || !win.page.bin); onClicked: win.toTrash() }
             Tool { glyph: "history"; text: win.t("restore"); enabled: win.many > 0; visible: win.page && win.page.bin; onClicked: win.restore() }
             Tool { glyph: "trash-x"; text: win.t("empty_trash"); visible: win.page && win.page.bin; enabled: win.folder && win.folder.count > 0; onClicked: win.erase(true) }
-            Rectangle { Layout.preferredWidth: 1; Layout.preferredHeight: 20; Layout.margins: 6; color: win.line }
+            Rectangle { Layout.preferredWidth: win.rim; Layout.preferredHeight: 20; Layout.margins: 6; color: win.line }
             Tool { glyph: "arrow-back-up"; text: win.t("undo"); visible: win.has("undo"); small: ribbon.tight; hint: work.undoName ? win.t("undo_" + work.undoName) : win.t("undo"); enabled: work.undoName !== "" && !work.busy; onClicked: work.undo() }
             Item { Layout.fillWidth: true }
             Tool { glyph: "arrows-sort"; text: win.t("sort"); visible: win.has("sort"); small: ribbon.tight; enabled: win.page && !win.page.screen; onClicked: order.popup(this, 0, height + 4) }
             Tool { glyph: "layout-grid"; hint: win.t("icons"); lit: !win.lines; visible: win.has("view"); enabled: win.page && !win.page.screen; onClicked: win.lines = false }
             Tool { glyph: "layout-list"; hint: win.t("lines"); lit: win.lines; visible: win.has("view"); enabled: win.page && !win.page.screen; onClicked: win.lines = true }
-            Tool { glyph: "info-circle"; text: win.t("details"); small: ribbon.tight; lit: win.showDetails; visible: win.has("details") && win.width > 860; enabled: win.page && !win.page.screen; onClicked: win.showDetails = !win.showDetails }
-            Tool { glyph: "settings"; hint: win.t("settings") + "  (Ctrl+,)"; lit: win.page && win.page.path === "settings:"; onClicked: win.settings() }
+            Tool { glyph: "info-circle"; text: win.t("details"); small: ribbon.tight; lit: win.showDetails && !win.showSettings; visible: win.has("details") && win.width > 860; enabled: win.page && !win.page.screen; onClicked: { win.showDetails = win.showSettings || !win.showDetails; win.showSettings = false } }
+            Tool { glyph: "settings"; hint: win.t("settings") + "  (Ctrl+,)"; lit: win.showSettings; onClicked: win.settings() }
         }
-        Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 1; color: win.line }
+        Rectangle { Layout.fillWidth: true; Layout.preferredHeight: win.rim; color: win.line }
 
         RowLayout {
             Layout.fillWidth: true; Layout.fillHeight: true; spacing: 0
-            Side { Layout.preferredWidth: 212; Layout.fillHeight: true; visible: win.showSide && win.width >= 760; here: win.page ? win.page.path : ""; onGo: path => win.go(path); onGoNew: path => { if (path) win.openTab(path) } }
-            Rectangle { Layout.preferredWidth: 1; Layout.fillHeight: true; color: win.line; visible: win.showSide && win.width >= 760 }
+            Side { Layout.preferredWidth: win.sideWidth; Layout.fillHeight: true; visible: win.showSide && win.width >= 760; here: win.page ? win.page.path : ""; onGo: path => win.go(path); onGoNew: path => { if (path) win.openTab(path) } }
+            Rectangle { Layout.preferredWidth: win.rim; Layout.fillHeight: true; color: win.line; visible: win.showSide && win.width >= 760 }
             Item {
-                Layout.fillWidth: true; Layout.fillHeight: true
+                Layout.fillWidth: true; Layout.fillHeight: true; visible: win.width >= 760 || !win.showSettings
                 Repeater {
                     id: pages
                     model: tabs
@@ -345,12 +358,12 @@ ApplicationWindow {
                     Label { id: words; anchors.centerIn: parent; color: win.ink }
                 }
             }
-            Rectangle { Layout.preferredWidth: 1; Layout.fillHeight: true; color: win.line; visible: info.visible }
+            Rectangle { Layout.preferredWidth: win.rim; Layout.fillHeight: true; color: win.line; visible: info.visible }
             Flickable {
                 id: info
                 readonly property var it: { if (!win.folder || win.page.screen) return null; win.folder.selectedSize; win.folder.count; const i = win.folder.current; return win.many === 1 && i >= 0 ? win.folder.at(i) : null }
                 readonly property var more: it ? app.details(it.path) : ({})
-                visible: win.showDetails && win.width > 860 && win.page && !win.page.screen
+                visible: !win.showSettings && win.showDetails && win.width > 860 && win.page && !win.page.screen
                 Layout.preferredWidth: 256; Layout.fillHeight: true; contentHeight: facts.height + 32; clip: true
                 Column {
                     id: facts
@@ -360,7 +373,7 @@ ApplicationWindow {
                         Image { anchors.fill: parent; fillMode: Image.PreserveAspectFit; visible: big.status !== Image.Ready; sourceSize: Qt.size(192, 192); source: "image://icon/" + skin.turn + "/" + (info.it ? info.it.icon : win.many > 1 ? "folder" : win.page && win.page.bin ? "user-trash" : "folder-open,folder"); anchors.margins: 24 }
                         Image { id: big; anchors.fill: parent; fillMode: Image.PreserveAspectFit; asynchronous: true; autoTransform: true; sourceSize: Qt.size(448, 448); source: win.thumbs && info.it && info.it.picture ? app.url(info.it.path) : "" }
                     }
-                    Label { width: parent.width; wrapMode: Text.WrapAtWordBoundaryOrAnywhere; color: win.ink; font.pixelSize: 15; font.weight: Font.Medium; textFormat: Text.PlainText; text: info.it ? info.it.name : win.many > 1 ? win.t("chosen_many").arg(win.many) : win.page ? win.where(win.page.path) : "" }
+                    Label { width: parent.width; wrapMode: Text.WrapAtWordBoundaryOrAnywhere; color: win.ink; font.pixelSize: win.px(15); font.weight: Font.Medium; textFormat: Text.PlainText; text: info.it ? info.it.name : win.many > 1 ? win.t("chosen_many").arg(win.many) : win.page ? win.where(win.page.path) : "" }
                     Repeater {
                         model: {
                             const it = info.it, m = info.more, f = win.folder
@@ -372,19 +385,20 @@ ApplicationWindow {
                         Column {
                             required property var modelData
                             width: facts.width; spacing: 2
-                            Label { text: parent.modelData[0]; color: win.dim; font.pixelSize: 12 }
+                            Label { text: parent.modelData[0]; color: win.dim; font.pixelSize: win.px(12) }
                             Label { width: parent.width; wrapMode: Text.WrapAtWordBoundaryOrAnywhere; text: parent.modelData[1] === undefined ? "" : parent.modelData[1]; color: win.ink; textFormat: Text.PlainText }
                         }
                     }
                 }
             }
+            Loader { active: win.showSettings; visible: active; source: "Settings.qml"; Layout.fillHeight: true; Layout.fillWidth: win.width < 760; Layout.preferredWidth: win.width < 760 ? win.width : Math.max(350, Math.min(420, win.width * 0.34)); onLoaded: item.forceActiveFocus() }
         }
-        Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 1; color: win.line; visible: win.showStatus }
+        Rectangle { Layout.fillWidth: true; Layout.preferredHeight: win.rim; color: win.line; visible: win.showStatus }
 
         // how many
         RowLayout {
             Layout.fillWidth: true; Layout.preferredHeight: 34; visible: win.showStatus; Layout.leftMargin: 18; Layout.rightMargin: 14; spacing: 12
-            Label { color: win.dim; font.pixelSize: 12; Layout.fillWidth: true; elide: Text.ElideRight; text: !win.folder || win.page.screen ? "" : (win.folder.count === 1 ? win.t("one_item") : win.t("many_items").arg(win.folder.count)) + (win.many ? "  ·  " + (win.many === 1 ? win.t("chosen_one") : win.t("chosen_many").arg(win.many)) + (win.folder.selectedSize ? "  ·  " + app.size(win.folder.selectedSize) : "") : "") }
+            Label { color: win.dim; font.pixelSize: win.px(12); Layout.fillWidth: true; elide: Text.ElideRight; text: !win.folder || win.page.screen ? "" : (win.folder.count === 1 ? win.t("one_item") : win.t("many_items").arg(win.folder.count)) + (win.many ? "  ·  " + (win.many === 1 ? win.t("chosen_one") : win.t("chosen_many").arg(win.many)) + (win.folder.selectedSize ? "  ·  " + app.size(win.folder.selectedSize) : "") : "") }
             Slider {
                 id: slide
                 visible: win.page && !win.page.screen && !win.lines; from: 40; to: 176; stepSize: 8; value: win.zoom; onMoved: win.zoom = value; focusPolicy: Qt.NoFocus

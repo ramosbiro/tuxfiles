@@ -1,5 +1,6 @@
 #include "app.h"
 #include "folder.h"
+#include "haze.h"
 #include "places.h"
 #include "style.h"
 #include "work.h"
@@ -36,12 +37,14 @@ int main(int argc, char **argv)
     App own(words.positionalArguments());
     Work work;
     Places places;
+    Haze haze;
     qmlRegisterType<Folder>("TuxFiles", 1, 0, "Folder");
     QQmlApplicationEngine engine;
     engine.addImageProvider(QStringLiteral("icon"), new Icons);
     engine.addImageProvider(QStringLiteral("glyph"), new Glyphs);
     engine.rootContext()->setContextProperty(QStringLiteral("app"), &own);
     engine.rootContext()->setContextProperty(QStringLiteral("work"), &work);
+    engine.rootContext()->setContextProperty(QStringLiteral("haze"), &haze);
     engine.rootContext()->setContextProperty(QStringLiteral("skin"), &style);
     engine.rootContext()->setContextProperty(QStringLiteral("places"), &places);
     engine.load(QUrl(QStringLiteral("qrc:/qml/Main.qml")));
