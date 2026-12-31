@@ -170,6 +170,21 @@ private slots:
         w.undo(); done(w); QCOMPARE(get("a"), QByteArray("1"));
         const QString made = w.create(p(""), "New", false); QVERIFY(QFileInfo(made).isDir()); w.undo(); done(w); QVERIFY(!is("New"));
     }
+    void languages()   // every language says everything, with the same places for the values
+    {
+        QFile f(QFINDTESTDATA("../data/texts.json"));
+        QVERIFY(f.open(QIODevice::ReadOnly));
+        const QJsonObject all = QJsonDocument::fromJson(f.readAll()).object(), en = all[QLatin1String("en")].toObject();
+        QCOMPARE(all.size(), 18);
+        for (auto l = all.begin(); l != all.end(); ++l) {
+            const QJsonObject one = l.value().toObject();
+            QCOMPARE(one.keys(), en.keys());
+            for (auto i = en.begin(); i != en.end(); ++i) {
+                const QString a = i.value().toString(), b = one[i.key()].toString();
+                QVERIFY2(!b.isEmpty() && a.count(QLatin1String("%1")) == b.count(QLatin1String("%1")) && a.count(QLatin1String("%2")) == b.count(QLatin1String("%2")), qPrintable(l.key() + QLatin1Char(' ') + i.key()));
+            }
+        }
+    }
     void look()
     {
         QSettings::setPath(QSettings::NativeFormat, QSettings::UserScope, p("conf"));

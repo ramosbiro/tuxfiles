@@ -1,0 +1,6 @@
+// TuxFiles: who administers this computer opens the partitions of its own disks without writing the password.
+// Only for the groups wheel and sudo, sitting at this computer. Without this file the password is asked again.
+polkit.addRule(function(action, subject) {
+    if (action.id == "org.freedesktop.udisks2.filesystem-mount-system" && subject.local && subject.active && (subject.isInGroup("wheel") || subject.isInGroup("sudo")))
+        return polkit.Result.YES;
+});

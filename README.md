@@ -6,7 +6,7 @@ A file manager of its own, the same on every Linux: Debian, Ubuntu, Fedora, Arch
 
 ## What it does
 
-- **Computer**: the disks with how full they are, the network folders and your folders, all in one screen.
+- **Computer**: the disks, the partitions of each one with how full they are, the network folders and your folders. An administrator opens them without the password.
 - **Tabs**, a path you can click or write, back, forward and up.
 - **Icons or list**, with previews of pictures, and a panel with the details.
 - **Type to filter** what is in the folder.
@@ -20,6 +20,7 @@ A file manager of its own, the same on every Linux: Debian, Ubuntu, Fedora, Arch
 - **Undo** for copying, moving, renaming, creating and sending to the trash.
 - **Trash**, the same one the other programs use, with restore.
 - Mouse, keyboard and touch.
+- **18 languages**, following the system or chosen in the settings.
 
 - **Settings** on the side, with the window itself as the preview: colours, icons, opacity, blur, borders, corners, font, layout, behaviour, language and shortcuts, with undo.
 

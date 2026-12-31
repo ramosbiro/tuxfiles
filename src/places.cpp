@@ -12,6 +12,7 @@
 #include <QSet>
 #include <QThreadPool>
 #include <sys/statvfs.h>
+#include <unistd.h>
 
 using Faces = QMap<QString, QVariantMap>;
 using Objects = QMap<QDBusObjectPath, Faces>;
@@ -46,6 +47,8 @@ static QString text(const QVariant &v)  // a name of the system, as bytes that e
     return QFile::decodeName(b);
 }
 
+static bool readable(const QString &path) { return access(QFile::encodeName(path).constData(), R_OK | X_OK) == 0; }
+
 static QVariantList build(const Objects &objects)
 {
     QVariantList disks, network;
@@ -68,23 +71,42 @@ static QVariantList build(const Objects &objects)
                 points.append(m.point);
         const bool main = device == system || real == system;
         const bool boot = std::any_of(points.begin(), points.end(), [](const QString &p) { return p.startsWith(QLatin1String("/boot")) || p == QLatin1String("/efi"); });
-        if (!main && (block[QStringLiteral("HintIgnore")].toBool() || boot || (real.startsWith(QLatin1String("/dev/loop")) && points.isEmpty())))
+        if (!main && real.startsWith(QLatin1String("/dev/loop")) && points.isEmpty())
             continue;
+        // the partition it is in, also through a locked one, and the disk of that partition
+        const QString within = block[QStringLiteral("CryptoBackingDevice")].value<QDBusObjectPath>().path();
+        const Faces &base = within.size() > 1 && objects.contains(QDBusObjectPath(within)) ? objects.find(QDBusObjectPath(within)).value() : f;
+        const QVariantMap part = base.value(FACE + QStringLiteral("Partition"));
+        const QVariantMap whole = part.isEmpty() ? base.value(FACE + QStringLiteral("Block")) : objects.value(part[QStringLiteral("Table")].value<QDBusObjectPath>()).value(FACE + QStringLiteral("Block"));
+        if (block[QStringLiteral("HintIgnore")].toBool() && !main && part.isEmpty())
+            continue;
+        const QString model = drive[QStringLiteral("Model")].toString().trimmed();
         const bool out = drive[QStringLiteral("Removable")].toBool() || drive[QStringLiteral("ConnectionBus")].toString() == QLatin1String("usb");
         const QString media = drive[QStringLiteral("Media")].toString();
         QString name = block[QStringLiteral("IdLabel")].toString().trimmed();
         if (main)
             name = QStringLiteral("@system");
-        else if (name.isEmpty())
-            name = drive[QStringLiteral("Model")].toString().trimmed();
+        else if (part[QStringLiteral("Type")].toString() == QLatin1String("c12a7328-f81f-11d2-ba4b-00a0c93ec93b") || points.contains(QStringLiteral("/boot/efi")) || points.contains(QStringLiteral("/efi")))
+            name = QStringLiteral("EFI");
+        else if (boot)
+            name = QStringLiteral("@boot");
+        else if (name.isEmpty() && part.isEmpty())
+            name = model;
         if (name.isEmpty())
             name = out ? QStringLiteral("@removable") : QStringLiteral("@disk");
         const QString kind = media.startsWith(QLatin1String("optical")) ? QStringLiteral("disc") : out ? QStringLiteral("usb") : QStringLiteral("disk");
-        disks.append(QVariantMap{{"id", o.key().path()}, {"name", name}, {"kind", kind}, {"path", main ? QStringLiteral("/") : points.value(0)}, {"measure", main && !points.contains(QStringLiteral("/")) ? QStringLiteral("/var") : points.value(0)}, {"total", block[QStringLiteral("Size")].toLongLong()}, {"free", -1}, {"system", main}, {"out", out}, {"drive", block[QStringLiteral("Drive")].value<QDBusObjectPath>().path()}});
+        const auto reads = std::find_if(points.cbegin(), points.cend(), readable);  // one of the places it is in may be open to this person
+        const QString path = !main ? (reads != points.cend() ? *reads : points.value(0)) : points.contains(QStringLiteral("/")) ? QStringLiteral("/") : QStringLiteral("/var");
+        disks.append(QVariantMap{{"id", o.key().path()}, {"name", name}, {"kind", kind}, {"path", path}, {"measure", path}, {"part", part[QStringLiteral("Number")].toInt()}, {"device", real.section(QLatin1Char('/'), -1)}, {"format", block[QStringLiteral("IdType")].toString()}, {"closed", !path.isEmpty() && !readable(path)},
+            {"disk", text(whole[QStringLiteral("Device")]).section(QLatin1Char('/'), -1)}, {"diskName", model}, {"diskTotal", whole[QStringLiteral("Size")].toLongLong()}, {"total", block[QStringLiteral("Size")].toLongLong()}, {"free", -1}, {"system", main}, {"out", out}, {"drive", block[QStringLiteral("Drive")].value<QDBusObjectPath>().path()}});
     }
     std::stable_sort(disks.begin(), disks.end(), [](const QVariant &a, const QVariant &b) {
-        const auto key = [](const QVariantMap &m) { return m[QStringLiteral("system")].toBool() ? 0 : m[QStringLiteral("out")].toBool() ? 2 : 1; };
-        return key(a.toMap()) < key(b.toMap());
+        const auto key = [](const QVariantMap &m) { return m[QStringLiteral("out")].toBool() ? 1 : 0; };
+        const QVariantMap x = a.toMap(), y = b.toMap();
+        if (key(x) != key(y))
+            return key(x) < key(y);
+        const QString d = x[QStringLiteral("disk")].toString(), e = y[QStringLiteral("disk")].toString();
+        return d != e ? d < e : x[QStringLiteral("part")].toInt() < y[QStringLiteral("part")].toInt();
     });
     for (const Mount &m : table)
         if (m.network)
@@ -176,8 +198,10 @@ void Places::mount(const QString &id)
         const QDBusPendingReply<QString> reply = *wait;
         if (reply.isError())
             emit failed(reply.error().message());
-        else
+        else if (readable(reply.value()))
             emit mounted(id, reply.value());
+        else
+            emit locked(id);
         soon();
     });
 }
@@ -201,4 +225,54 @@ void Places::unmount(const QString &id)
         }
         soon();
     });
+}
+
+// The same partition in a second place, where what is of root is seen as of this person: on the disk everything stays of root.
+// It lasts while somebody holds the other end of the pipe, so it closes with the window, even if the window falls.
+static const char KEY[] = R"KEY(set -e; u=$3 g=$4 m=4294967294
+mount --mkdir --bind -o "nosuid,nodev,X-mount.idmap=u:0:$u:1 u:$u:0:1 u:1:1:$((u-1)) u:$((u+1)):$((u+1)):$((m-u)) g:0:$g:1 g:$g:0:1 g:1:1:$((g-1)) g:$((g+1)):$((g+1)):$((m-g))" "$1" "$2"
+echo open; cat >/dev/null; umount -l "$2")KEY";
+
+void Places::unlock(const QString &id)
+{
+    if (m_keys.contains(id))
+        return;
+    const QVariantMap one = find(id);
+    QString from = one[QStringLiteral("path")].toString();
+    if (from.isEmpty())  // it was mounted now, and the list does not know yet
+        for (const Mount &m : mounts())
+            if (m.device.section(QLatin1Char('/'), -1) == one[QStringLiteral("device")].toString())
+                from = m.point;
+    if (from.isEmpty() || getuid() < 2 || getgid() < 2)
+        return;
+    const QString to = QStringLiteral("/run/tuxfiles/%1/%2").arg(getuid()).arg(one[QStringLiteral("device")].toString());
+    auto *key = new QProcess(this);
+    m_keys.insert(id, key);
+    connect(key, &QProcess::readyReadStandardOutput, this, [this, key, id, to] {
+        if (key->readAllStandardOutput().contains("open")) {
+            emit mounted(id, to);
+            soon();
+        }
+    });
+    const auto over = [this, key, id](const QString &why) {
+        if (m_keys.value(id) != key)
+            return;
+        m_keys.remove(id);
+        key->deleteLater();
+        if (!why.isEmpty())
+            emit failed(why);
+        soon();
+    };
+    connect(key, &QProcess::errorOccurred, this, [over, key](QProcess::ProcessError e) { if (e == QProcess::FailedToStart) over(key->errorString()); });
+    connect(key, &QProcess::finished, this, [over, key](int code) { over(code == 0 || code == 126 ? QString() : QString::fromLocal8Bit(key->readAllStandardError()).trimmed().left(400)); });  // 126: the person gave up
+    key->start(QStringLiteral("pkexec"), {QStringLiteral("/bin/sh"), QStringLiteral("-c"), QString::fromLatin1(KEY), QStringLiteral("tuxfiles"), from, to, QString::number(getuid()), QString::number(getgid())});
+}
+
+Places::~Places()
+{
+    for (QProcess *key : std::as_const(m_keys)) {
+        key->disconnect(this);
+        key->closeWriteChannel();
+        key->waitForFinished(3000);
+    }
 }

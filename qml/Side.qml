@@ -20,7 +20,7 @@ Flickable {
         background: Rectangle { radius: win.r(11); color: on.containsDrag ? win.chosen : me.here && me.here === l.path ? win.soft : l.hovered ? win.over : "transparent"; border.width: me.here && me.here === l.path ? 1 : 0; border.color: win.line }
         contentItem: Item {
             Glyph { x: 6; anchors.verticalCenter: parent.verticalCenter; name: l.glyph }
-            Label { anchors { left: parent.left; leftMargin: 34; right: parent.right; rightMargin: l.leaves ? 34 : 6; verticalCenter: parent.verticalCenter } text: l.text; elide: Text.ElideRight; color: win.ink }
+            Label { anchors { left: parent.left; leftMargin: 34; right: parent.right; rightMargin: l.leaves ? 34 : 6; verticalCenter: parent.verticalCenter } horizontalAlignment: Text.AlignLeft; text: l.text; elide: Text.ElideRight; color: win.ink }
         }
         Tool { visible: l.leaves; anchors { right: parent.right; verticalCenter: parent.verticalCenter } glyph: "player-eject"; hint: win.t("eject"); implicitHeight: 30; onClicked: l.leave() }
         TapHandler { acceptedButtons: Qt.MiddleButton; onTapped: me.goNew(l.path) }
@@ -40,10 +40,10 @@ Flickable {
         Head { text: win.t("devices") }
         Line { text: win.t("computer"); glyph: "device-desktop"; path: "computer:" }
         Repeater {
-            model: places.list.filter(p => p.kind !== "network")
+            model: places.list.filter(p => p.kind !== "network" && (p.out || p.kind === "disc"))   // the other ones are in the computer
             Line {
                 required property var modelData
-                text: win.name(modelData.name); glyph: win.diskGlyph(modelData.kind); path: modelData.path
+                text: win.partName(modelData); glyph: win.diskGlyph(modelData.kind); path: modelData.path
                 leaves: modelData.path !== "" && !modelData.system && modelData.out
                 onLeave: places.unmount(modelData.id)
                 onClicked: if (!path) win.enter(modelData)
