@@ -3,6 +3,8 @@
 #include <QFileSystemWatcher>
 #include <QSet>
 #include <QTimer>
+#include <atomic>
+#include <memory>
 
 struct Entry {
     QString name, path, icon, kind, origin;  // origin: where it was, for what is in the trash
@@ -17,6 +19,8 @@ class Folder : public QAbstractListModel
     Q_OBJECT
     Q_PROPERTY(QString path READ path WRITE setPath NOTIFY pathChanged)
     Q_PROPERTY(QString filter READ filter WRITE setFilter NOTIFY shownChanged)
+    Q_PROPERTY(QString seek READ seek NOTIFY shownChanged)          // what is looked for in the folders inside, when it is
+    Q_PROPERTY(bool within MEMBER m_within NOTIFY shownChanged)     // and inside the files
     Q_PROPERTY(QString sort READ sort WRITE setSort NOTIFY shownChanged)
     Q_PROPERTY(bool down MEMBER m_down WRITE setDown NOTIFY shownChanged)
     Q_PROPERTY(bool hidden MEMBER m_hidden WRITE setHidden NOTIFY shownChanged)
@@ -29,6 +33,7 @@ class Folder : public QAbstractListModel
 public:
     enum Role { Name = Qt::UserRole + 1, Path, Icon, Size, When, Kind, Dir, Link, Hidden, Picture, Selected, Origin };
     explicit Folder(QObject *parent = nullptr);
+    ~Folder() override { if (m_end) *m_end = true; }
     int rowCount(const QModelIndex &parent = {}) const override { return parent.isValid() ? 0 : int(m_shown.size()); }
     QVariant data(const QModelIndex &index, int role) const override;
     QHash<int, QByteArray> roleNames() const override;
@@ -41,6 +46,8 @@ public:
     qint64 selectedSize() const;
     void setPath(const QString &path);
     void setFilter(const QString &text);
+    QString seek() const { return m_seek; }
+    Q_INVOKABLE void look(const QString &text, bool within = false);  // in all the folders inside; "" ends it
     void setSort(const QString &sort);
     void setDown(bool down);
     void setHidden(bool hidden);
@@ -56,6 +63,7 @@ public:
     Q_INVOKABLE QVariantMap at(int row) const;
     Q_INVOKABLE int find(const QString &start, int from) const;
 
+    static constexpr int MOST = 5000;  // found: with more than this nobody looks at them
     static QList<Entry> read(const QString &path, QString *error);
 
 signals:
@@ -68,6 +76,10 @@ signals:
 
 private:
     void show(bool fresh);
+    void search();
+    QString m_seek;
+    bool m_within = false;
+    std::shared_ptr<std::atomic<bool>> m_end;
     void marked();
     QString m_path, m_filter, m_sort = QStringLiteral("name"), m_error;
     bool m_down = false, m_hidden = false, m_reading = false;

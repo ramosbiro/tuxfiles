@@ -1,9 +1,14 @@
 #include "app.h"
+#include "programs.h"
 #include "style.h"
 #include <QClipboard>
 #include <QDateTime>
 #include <QDesktopServices>
 #include <QDir>
+#include <QDrag>
+#include <QFont>
+#include <QImageReader>
+#include <QRegularExpression>
 #include <QFileInfo>
 #include <QGuiApplication>
 #include <QIcon>
@@ -16,8 +21,10 @@
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
 #include <QPainter>
+#include <QPalette>
 #include <QProcess>
 #include <QStandardPaths>
+#include <QStringDecoder>
 #include <QSvgRenderer>
 #include <QUrl>
 #include <QVersionNumber>
@@ -101,7 +108,7 @@ QVariantList App::folders() const
     return list;
 }
 
-void App::put(const QStringList &paths, bool cut)
+static QMimeData *carried(const QStringList &paths, bool cut)
 {
     auto *m = new QMimeData;
     QList<QUrl> urls;
@@ -114,6 +121,12 @@ void App::put(const QStringList &paths, bool cut)
     m->setText(paths.join(QLatin1Char('\n')));
     m->setData(QStringLiteral("x-special/gnome-copied-files"), gnome);  // so that the other file managers know it too
     m->setData(QStringLiteral("application/x-kde-cutselection"), cut ? "1" : "0");
+    return m;
+}
+
+void App::put(const QStringList &paths, bool cut)
+{
+    QMimeData *m = carried(paths, cut);
     m_cut.clear();
     QGuiApplication::clipboard()->setMimeData(m);
     m_cut = cut ? paths : QStringList();
@@ -144,6 +157,160 @@ QVariantMap App::take()
 
 void App::copyText(const QString &text) const { QGuiApplication::clipboard()->setText(text); }
 bool App::open(const QString &path) const { return QDesktopServices::openUrl(QUrl::fromLocalFile(path)); }
+
+static QStringList types(const QStringList &paths)
+{
+    QStringList all;
+    const QMimeDatabase base;
+    for (const QString &one : paths)
+        if (const QString type = base.mimeTypeForFile(one).name(); !all.contains(type))
+            all.append(type);
+    return all;
+}
+
+QVariantMap App::programs(const QStringList &paths) const
+{
+    const auto all = Programs::all();
+    const QStringList kinds = types(paths);
+    if (kinds.isEmpty())
+        return {};
+    QStringList fit = Programs::forType(kinds.first(), all);
+    for (const QString &kind : kinds.mid(1)) {  // what opens all of them
+        const QStringList other = Programs::forType(kind, all);
+        fit.removeIf([&](const QString &id) { return !other.contains(id); });
+    }
+    const QString usual = Programs::usual(kinds.first(), all);
+    const auto face = [&](const Program &p) { return QVariantMap{{"id", p.id}, {"name", p.name}, {"about", p.about}, {"icon", p.icon}, {"usual", p.id == usual}}; };
+    QVariantList first, rest;
+    for (const QString &id : std::as_const(fit))
+        first.append(face(all[id]));
+    QList<Program> others;
+    for (const Program &p : all)
+        if (p.shown && !fit.contains(p.id))
+            others.append(p);
+    std::sort(others.begin(), others.end(), [](const Program &a, const Program &b) { return a.name.localeAwareCompare(b.name) < 0; });
+    for (const Program &p : std::as_const(others))
+        rest.append(face(p));
+    return {{"type", kinds.first()}, {"name", QMimeDatabase().mimeTypeForName(kinds.first()).comment()}, {"one", kinds.size() == 1}, {"fit", first}, {"all", rest}};
+}
+
+bool App::openWith(const QString &id, const QStringList &paths, bool always)
+{
+    const auto all = Programs::all();
+    if (!all.contains(id) || paths.isEmpty())
+        return false;
+    const Program program = all[id];
+    if (always)
+        for (const QString &type : types(paths))
+            QProcess::startDetached(QStringLiteral("xdg-mime"), {QStringLiteral("default"), id, type});
+    bool good = true;
+    for (QStringList words : Programs::commands(program, paths)) {
+        if (program.terminal) {
+            QString shell;
+            for (const char *one : {"xdg-terminal-exec", "konsole", "ptyxis", "kgx", "gnome-terminal", "xfce4-terminal", "alacritty", "kitty", "foot", "xterm"})
+                if (shell.isEmpty() && !QStandardPaths::findExecutable(QLatin1String(one)).isEmpty())
+                    shell = QLatin1String(one);
+            if (shell.isEmpty())
+                return false;
+            if (shell == QLatin1String("ptyxis") || shell == QLatin1String("kgx") || shell == QLatin1String("gnome-terminal"))
+                words.prepend(QStringLiteral("--"));
+            else if (shell != QLatin1String("xdg-terminal-exec") && shell != QLatin1String("kitty") && shell != QLatin1String("foot"))
+                words.prepend(QStringLiteral("-e"));
+            words.prepend(shell);
+        }
+        const QString what = words.takeFirst();
+        good = QProcess::startDetached(what, words, QFileInfo(paths.first()).path()) && good;
+    }
+    return good;
+}
+
+QVariantMap App::peek(const QString &path) const
+{
+    const QFileInfo f(path);
+    if (f.isDir())
+        return {{"kind", "folder"}};
+    const QMimeType type = QMimeDatabase().mimeTypeForFile(f);
+    const QString name = type.name();
+    if (name == QLatin1String("image/gif") || name == QLatin1String("image/webp"))
+        return {{"kind", "moving"}};
+    if (name.startsWith(QLatin1String("image/")) && !QImageReader::imageFormat(path).isEmpty())
+        return {{"kind", "picture"}};
+    if (name == QLatin1String("application/pdf"))
+        return {{"kind", QStandardPaths::findExecutable(QStringLiteral("pdftoppm")).isEmpty() ? "none" : "pdf"}};
+    if (name.startsWith(QLatin1String("video/")))
+        return {{"kind", "video"}};
+    if (name.startsWith(QLatin1String("audio/")))
+        return {{"kind", "sound"}};
+    if (!f.isFile())  // a pipe would never end
+        return {{"kind", "none"}};
+    QFile file(path);
+    if (!file.open(QIODevice::ReadOnly))
+        return {{"kind", "none"}, {"text", file.errorString()}};
+    const QByteArray data = file.read(256 * 1024);
+    if (data.contains('\0') || (!type.inherits(QStringLiteral("text/plain")) && !data.isEmpty() && name != QLatin1String("application/json") && !name.endsWith(QLatin1String("xml"))))
+        return {{"kind", "none"}};
+    QStringDecoder utf(QStringDecoder::Utf8, QStringDecoder::Flag::Stateless);
+    QString text = utf.decode(data.left(data.size() < 256 * 1024 ? data.size() : data.lastIndexOf('\n')));
+    if (utf.hasError())
+        text = QString::fromLatin1(data);
+    return {{"kind", "text"}, {"text", text}, {"more", file.size() > data.size()}};
+}
+
+void App::page(const QString &path, int number)
+{
+    auto *work = new QProcess(this);
+    const QString to = m_pages.filePath(QStringLiteral("p%1-%2").arg(qHash(path)).arg(number));
+    connect(work, &QProcess::finished, this, [this, work, path, number, to] { work->deleteLater(); emit paged(path, number, QFile::exists(to + QStringLiteral(".png")) ? to + QStringLiteral(".png") : QString()); });
+    connect(work, &QProcess::errorOccurred, this, [this, work, path, number](QProcess::ProcessError e) { if (e == QProcess::FailedToStart) { work->deleteLater(); emit paged(path, number, QString()); } });
+    const QString n = QString::number(number);
+    work->start(QStringLiteral("pdftoppm"), {QStringLiteral("-png"), QStringLiteral("-singlefile"), QStringLiteral("-scale-to"), QStringLiteral("1600"), QStringLiteral("-f"), n, QStringLiteral("-l"), n, path, to});
+}
+
+void App::drag(QObject *from, const QStringList &paths, const QString &icon)
+{
+    if (paths.isEmpty())
+        return;
+    QDrag drag(from);
+    QMimeData *m = carried(paths, false);
+    drag.setMimeData(m);
+    const qreal scale = qGuiApp->devicePixelRatio();
+    QPixmap p(QSize(64, 64) * scale);
+    p.setDevicePixelRatio(scale);
+    p.fill(Qt::transparent);
+    {
+        QPainter paint(&p);
+        QSize size;
+        paint.drawPixmap(QRect(0, 0, 56, 56), Icons().requestPixmap(QStringLiteral("0/") + icon, &size, QSize(56, 56) * scale));
+        if (paths.size() > 1) {
+            const QString many = paths.size() > 999 ? QStringLiteral("999+") : QString::number(paths.size());
+            QFont font = qGuiApp->font();
+            font.setPixelSize(12);
+            font.setBold(true);
+            paint.setFont(font);
+            const QRectF round(64 - 14 - many.size() * 7, 40, 13 + many.size() * 7, 22);
+            paint.setRenderHint(QPainter::Antialiasing);
+            paint.setPen(QPen(QColor(0, 0, 0, 120), 1));
+            paint.setBrush(qGuiApp->palette().color(QPalette::Highlight));
+            paint.drawRoundedRect(round, 11, 11);
+            paint.setPen(Qt::white);
+            paint.drawText(round, Qt::AlignCenter, many);
+        }
+    }
+    drag.setPixmap(p);
+    drag.setHotSpot(QPoint(20, 20));
+    drag.exec(Qt::CopyAction | Qt::MoveAction | Qt::LinkAction, Qt::CopyAction);
+}
+
+QStringList App::local(const QVariantList &urls) const
+{
+    QStringList paths;
+    for (const QVariant &one : urls)
+        if (const QUrl url = one.toUrl(); url.isLocalFile())
+            paths.append(QDir::cleanPath(url.toLocalFile()));
+    return paths;
+}
+
+int App::keys() const { return int(QGuiApplication::queryKeyboardModifiers()); }
 
 bool App::terminal(const QString &folder) const
 {
@@ -207,6 +374,8 @@ QPixmap Icons::requestPixmap(const QString &asked, QSize *size, const QSize &wan
     }
     QIcon icon;
     const auto names = id.split(QLatin1Char(','));
+    if (id.startsWith(QLatin1Char('/')))  // some programs say where their picture is
+        icon = QIcon(id);
     for (const QString &one : names)
         if (icon.isNull() && QIcon::hasThemeIcon(one))
             icon = QIcon::fromTheme(one);

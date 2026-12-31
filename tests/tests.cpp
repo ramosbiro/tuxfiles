@@ -1,4 +1,5 @@
 #include "folder.h"
+#include "programs.h"
 #include "style.h"
 #include "trash.h"
 #include "work.h"
@@ -197,6 +198,34 @@ private slots:
             for (const QString &one : all) QVERIFY2(s.icon(one).startsWith("<svg") && s.icon(one).endsWith("</svg>") && !s.icon(one).contains("NaN") && !s.icon(one).contains("undefined"), qPrintable(one));
         }
         s.change({{"icons", "system"}}); QVERIFY(s.icon("folder").isEmpty()); s.reset(); QCOMPARE(s.look(), Style::plain());
+    }
+    void search()
+    {
+        for (const char *n : {"s/one.txt", "s/a/b/c/One more.txt", "s/a/other.md", "s/.h/one", "s/a/bin.dat"}) put(n, QByteArray(n).endsWith("md") ? "there is one here" : QByteArray(n).endsWith("dat") ? QByteArray("one\0", 4) : "x");
+        QVERIFY(QFile::link(p("s"), p("s/a/again")));  // a way round that never ends
+        Folder f; f.setPath(p("s")); f.look("ONE"); QTRY_VERIFY(!f.property("reading").toBool()); QCOMPARE(f.count(), 2);
+        QCOMPARE(f.at(0)["origin"].toString(), QString("a/b/c")); QCOMPARE(f.at(1)["origin"].toString(), QString("."));
+        f.look("one", true); QTRY_VERIFY(!f.property("reading").toBool()); QCOMPARE(f.count(), 3);
+        f.setHidden(true); QTRY_VERIFY(!f.property("reading").toBool()); QCOMPARE(f.count(), 4);
+        f.look(""); QTRY_COMPARE(f.count(), 3); QCOMPARE(f.seek(), QString());
+        for (int i = 0; i < 20; ++i) f.look(QString::number(i));  // each one ends the one before
+        f.setPath(p("s/a")); QTRY_COMPARE(f.count(), 4);
+    }
+    void programs()
+    {
+        const QByteArray data = qgetenv("XDG_DATA_HOME"), dirs = qgetenv("XDG_DATA_DIRS"), conf = qgetenv("XDG_CONFIG_HOME");
+        qputenv("XDG_DATA_HOME", p("mine").toUtf8()); qputenv("XDG_CONFIG_HOME", p("conf2").toUtf8()); qputenv("XDG_CURRENT_DESKTOP", "KDE");
+        const auto app = [&](const char *path, const QByteArray &more) { put(path, "[Desktop Entry]\nType=Application\n" + more + "\n[Desktop Action x]\nName=No\nExec=no\n"); };
+        app("mine/applications/a.desktop", "Name=Alfa\nExec=alfa %F\nMimeType=text/plain;"); app("mine/applications/b.desktop", "Name=Beta\nExec=beta --x=%f \"a \\\\\"b\" %%\nMimeType=text/x-python;"); app("mine/applications/kde/c.desktop", "Name=Gama\nExec=gama\nIcon=g");
+        app("mine/applications/d.desktop", "Name=Hid\nHidden=true\nExec=x"); app("mine/applications/e.desktop", "Name=G\nOnlyShowIn=GNOME;\nExec=x\nMimeType=text/plain;");
+        put("conf2/mimeapps.list", "[Default Applications]\ntext/x-python=nothing.desktop;kde-c.desktop;\n[Removed Associations]\n"); 
+        const auto all = Programs::all(); QVERIFY(all.contains("kde-c.desktop")); QVERIFY(!all.contains("d.desktop")); QCOMPARE(all["a.desktop"].name, QString("Alfa"));
+        const QStringList fit = Programs::forType("text/x-python", all); QCOMPARE(fit.mid(0, 2), (QStringList{"kde-c.desktop", "b.desktop"})); QVERIFY(fit.contains("a.desktop")); QVERIFY(!fit.contains("e.desktop"));
+        const QStringList two{"/x/a b;$(c).txt", "/x/2"};
+        QCOMPARE(Programs::commands(all["a.desktop"], two), (QList<QStringList>{{"alfa", "/x/a b;$(c).txt", "/x/2"}}));
+        QCOMPARE(Programs::commands(all["b.desktop"], two).size(), 2); QCOMPARE(Programs::commands(all["b.desktop"], two)[1], (QStringList{"beta", "--x=/x/2", "a \"b", "%"}));
+        QCOMPARE(Programs::commands(all["kde-c.desktop"], {"/x/2"})[0], (QStringList{"gama", "/x/2"}));
+        data.isEmpty() ? qunsetenv("XDG_DATA_HOME") : qputenv("XDG_DATA_HOME", data); conf.isEmpty() ? qunsetenv("XDG_CONFIG_HOME") : qputenv("XDG_CONFIG_HOME", conf);
     }
     void folder()
     {

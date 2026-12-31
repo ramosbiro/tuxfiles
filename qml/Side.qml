@@ -17,13 +17,14 @@ Flickable {
         property real used: -1
         signal leave()
         width: all.width; implicitHeight: 34; hoverEnabled: true; focusPolicy: Qt.NoFocus
-        background: Rectangle { radius: win.r(11); color: me.here && me.here === l.path ? win.soft : l.hovered ? win.over : "transparent"; border.width: me.here && me.here === l.path ? 1 : 0; border.color: win.line }
+        background: Rectangle { radius: win.r(11); color: on.containsDrag ? win.chosen : me.here && me.here === l.path ? win.soft : l.hovered ? win.over : "transparent"; border.width: me.here && me.here === l.path ? 1 : 0; border.color: win.line }
         contentItem: Item {
             Glyph { x: 6; anchors.verticalCenter: parent.verticalCenter; name: l.glyph }
             Label { anchors { left: parent.left; leftMargin: 34; right: parent.right; rightMargin: l.leaves ? 34 : 6; verticalCenter: parent.verticalCenter } text: l.text; elide: Text.ElideRight; color: win.ink }
         }
         Tool { visible: l.leaves; anchors { right: parent.right; verticalCenter: parent.verticalCenter } glyph: "player-eject"; hint: win.t("eject"); implicitHeight: 30; onClicked: l.leave() }
         TapHandler { acceptedButtons: Qt.MiddleButton; onTapped: me.goNew(l.path) }
+        Landing { id: on; anchors.fill: parent; to: l.path === "computer:" ? "" : l.path }
         onClicked: if (path) me.go(path)
     }
     component Head: Label { leftPadding: 8; topPadding: 14; bottomPadding: 4; color: win.dim; font.pixelSize: win.px(12) }

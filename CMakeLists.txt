@@ -10,7 +10,7 @@ endif()
 include(GNUInstallDirs)
 find_package(Qt6 6.4 REQUIRED COMPONENTS Core Gui Widgets Qml Quick QuickControls2 Svg DBus Network Test)
 
-add_library(core STATIC src/folder.cpp src/folder.h src/work.cpp src/work.h src/places.cpp src/places.h src/trash.cpp src/trash.h src/style.cpp src/style.h data/core.qrc)
+add_library(core STATIC src/folder.cpp src/folder.h src/work.cpp src/work.h src/places.cpp src/places.h src/trash.cpp src/trash.h src/style.cpp src/style.h src/programs.cpp src/programs.h data/core.qrc)
 target_link_libraries(core PUBLIC Qt6::Core Qt6::Gui Qt6::DBus Qt6::Qml)
 target_include_directories(core PUBLIC src)
 target_compile_options(core PRIVATE -Wall -Wextra)

@@ -4,6 +4,7 @@
 #include <QQuickImageProvider>
 #include <QSettings>
 #include <QStringList>
+#include <QTemporaryDir>
 #include <QVariantMap>
 
 class App : public QObject
@@ -30,6 +31,13 @@ public:
     Q_INVOKABLE QVariantMap take();              // {paths, cut}
     Q_INVOKABLE void copyText(const QString &text) const;
     Q_INVOKABLE bool open(const QString &path) const;
+    Q_INVOKABLE QVariantMap programs(const QStringList &paths) const;  // {type, name, fit, all}: each program as {id, name, about, icon, usual}
+    Q_INVOKABLE bool openWith(const QString &id, const QStringList &paths, bool always);
+    Q_INVOKABLE QVariantMap peek(const QString &path) const;    // what the preview shows: {kind, text, more}
+    Q_INVOKABLE void page(const QString &path, int number);     // of a PDF, as a picture: paged()
+    Q_INVOKABLE void drag(QObject *from, const QStringList &paths, const QString &icon);  // it ends when it is let go
+    Q_INVOKABLE QStringList local(const QVariantList &urls) const;
+    Q_INVOKABLE int keys() const;                                // the ones held now
     Q_INVOKABLE bool terminal(const QString &folder) const;
     Q_INVOKABLE QString size(double bytes) const;
     Q_INVOKABLE QString date(double when) const;
@@ -46,11 +54,13 @@ public:
 signals:
     void clipboardChanged();
     void textsChanged();
+    void paged(const QString &path, int number, const QString &picture);
     void looked(const QString &version, const QString &problem);
 
 private:
     QVariantMap m_texts, m_languages;
     QStringList m_cut, m_start;
+    QTemporaryDir m_pages;
     mutable QSettings m_settings;
 };
 

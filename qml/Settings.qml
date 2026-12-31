@@ -115,7 +115,7 @@ FocusScope {
     Component { id: pButtons; Pile {
         Switch_ { text: win.t("button_words"); on: win.named; onToggled: on => win.named = on }
         Repeater {
-            model: [["cut", "cut", "cut"], ["copy", "copy", "copy"], ["paste", "clipboard", "paste"], ["rename", "edit", "rename"], ["trash", "trash", "trash"], ["undo", "arrow-back-up", "undo"], ["sort", "arrows-sort", "sort"], ["view", "layout-grid", "show_as"], ["details", "info-circle", "details"]]
+            model: [["cut", "cut", "cut"], ["copy", "copy", "copy"], ["paste", "clipboard", "paste"], ["rename", "edit", "rename"], ["trash", "trash", "trash"], ["undo", "arrow-back-up", "undo"], ["sort", "arrows-sort", "sort"], ["view", "layout-grid", "show_as"], ["split", "layout-columns", "split"], ["details", "info-circle", "details"]]
             Rectangle {
                 required property var modelData
                 width: parent.width; height: 50; radius: win.r(14); color: win.card
@@ -137,7 +137,7 @@ FocusScope {
     Component { id: pLanguage; Card { title: win.t("language"); Words { options: [["", win.t("as_system")]].concat(Object.keys(app.languages).map(k => [k, app.languages[k]])); value: me.tongue; onPicked: v => { me.tongue = v; app.speak(v) } } } }
     Component { id: pKeys; Card {
         Repeater {
-            model: [["Ctrl+C", "copy"], ["Ctrl+X", "cut"], ["Ctrl+V", "paste"], ["Ctrl+Z", "undo"], ["Del", "to_trash"], ["Shift+Del", "erase_forever"], ["F2", "rename"], ["Ctrl+Shift+N", "new_folder"], ["Ctrl+T", "new_tab"], ["Ctrl+W", "close_tab"], ["Ctrl+Tab", "next_tab"], ["Alt+←", "back"], ["Alt+→", "forward"], ["Alt+↑", "up"], ["Alt+Home", "home"], ["Ctrl+L", "write_path"], ["Ctrl+F", "filter"], ["Ctrl+A", "choose_all"], ["Ctrl+H", "show_hidden"], ["Ctrl+1", "icons"], ["Ctrl+2", "lines"], ["Ctrl +/−", "icon_size"], ["Alt+Enter", "details"], ["F4", "terminal"], ["F5", "refresh"], ["Ctrl+,", "settings"]]
+            model: [["Ctrl+C", "copy"], ["Ctrl+X", "cut"], ["Ctrl+V", "paste"], ["Ctrl+Z", "undo"], ["Del", "to_trash"], ["Shift+Del", "erase_forever"], ["F2", "rename"], ["Ctrl+Shift+N", "new_folder"], ["Ctrl+T", "new_tab"], ["Ctrl+W", "close_tab"], ["Ctrl+Tab", "next_tab"], ["Alt+←", "back"], ["Alt+→", "forward"], ["Alt+↑", "up"], ["Alt+Home", "home"], ["Ctrl+L", "write_path"], ["Ctrl+F", "filter"], ["Ctrl+A", "choose_all"], ["Ctrl+H", "show_hidden"], ["Ctrl+1", "icons"], ["Ctrl+2", "lines"], ["Ctrl +/−", "icon_size"], [win.t("space"), "peek"], ["Alt+Enter", "details"], ["F3", "split"], ["F6", "other_side"], ["F4", "terminal"], ["F5", "refresh"], ["Ctrl+,", "settings"]]
             Item {
                 required property var modelData
                 width: parent.width; height: 26

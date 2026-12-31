@@ -2,14 +2,18 @@
 #include "trash.h"
 #include <QCollator>
 #include <QCoreApplication>
+#include <QElapsedTimer>
 #include <QDir>
 #include <QLocale>
 #include <QMimeDatabase>
 #include <QPointer>
 #include <QStandardPaths>
+#include <QStringMatcher>
+#include <QThread>
 #include <QThreadPool>
 #include <cerrno>
 #include <cstring>
+#include <deque>
 #include <dirent.h>
 #include <fcntl.h>
 #include <sys/stat.h>
@@ -146,6 +150,9 @@ void Folder::setPath(const QString &given)
     if (!m_watch.directories().isEmpty())
         m_watch.removePaths(m_watch.directories());
     m_filter.clear();
+    m_seek.clear();
+    if (m_end)
+        *m_end = true;
     beginResetModel();
     m_all.clear();
     m_shown.clear();
@@ -164,6 +171,8 @@ void Folder::refresh()
 {
     if (m_path.isEmpty())
         return;
+    if (!m_seek.isEmpty())
+        return search();
     const quint64 turn = ++m_turn;
     m_reading = true;
     emit readingChanged();
@@ -190,10 +199,113 @@ void Folder::refresh()
     });
 }
 
+/** Whether the text is in the file. Only in what is text, and not in the huge ones. */
+static bool holds(const QString &path, const QStringMatcher &what)
+{
+    QFile f(path);
+    if (!f.open(QIODevice::ReadOnly) || f.size() > 8 << 20)
+        return false;
+    const QByteArray start = f.peek(1024);
+    return !start.contains('\0') && what.indexIn(QString::fromUtf8(f.readAll())) >= 0;
+}
+
+void Folder::look(const QString &text, bool within)
+{
+    const QString what = text.trimmed();
+    if (what == m_seek && within == m_within)
+        return;
+    const bool ended = what.isEmpty();
+    m_seek = what;
+    m_within = within;
+    m_filter.clear();
+    if (m_end)
+        *m_end = true;
+    if (!m_watch.directories().isEmpty())
+        m_watch.removePaths(m_watch.directories());
+    beginResetModel();
+    m_all.clear();
+    m_shown.clear();
+    m_selected.clear();
+    endResetModel();
+    m_current = m_anchor = -1;
+    emit shownChanged();
+    emit countChanged();
+    emit currentChanged();
+    emit selectionChanged();
+    ended ? refresh() : search();
+}
+
+/** It goes down all the folders, and what it finds is shown as it comes. Links are not followed, or it might never end. */
+void Folder::search()
+{
+    if (m_end)
+        *m_end = true;
+    const auto end = m_end = std::make_shared<std::atomic<bool>>(false);
+    const quint64 turn = ++m_turn;
+    m_reading = true;
+    m_error.clear();
+    emit readingChanged();
+    QPointer<Folder> me(this);
+    auto *thread = QThread::create([me, end, turn, base = m_path, text = m_seek, within = m_within, hidden = m_hidden] {
+        const QStringMatcher what(text, Qt::CaseInsensitive);
+        QMimeDatabase types;
+        QHash<QString, QMimeType> seen;
+        QList<Entry> found;
+        QElapsedTimer since;
+        since.start();
+        int all = 0;
+        const auto tell = [&](bool last) {
+            QMetaObject::invokeMethod(qApp, [me, turn, last, list = found] {
+                if (!me || me->m_turn != turn)
+                    return;
+                me->m_all = list;
+                me->m_reading = !last;
+                me->show(me->m_shown.isEmpty());
+                emit me->readingChanged();
+            });
+            since.restart();
+        };
+        std::deque<QString> folders{base};  // the nearest ones first
+        while (!folders.empty() && !*end && all < MOST) {
+            const QString folder = folders.front(), before = folder.endsWith(QLatin1Char('/')) ? folder : folder + QLatin1Char('/');
+            folders.pop_front();
+            if (folder == QLatin1String("/proc") || folder == QLatin1String("/sys") || folder == QLatin1String("/dev"))
+                continue;
+            DIR *dir = opendir(QFile::encodeName(folder).constData());
+            if (!dir)
+                continue;
+            while (const dirent *one = readdir(dir)) {
+                if (*end || all >= MOST)
+                    break;
+                if (!strcmp(one->d_name, ".") || !strcmp(one->d_name, "..") || strstr(one->d_name, ".tuxfiles-part") || (!hidden && one->d_name[0] == '.'))
+                    continue;
+                const QString name = QFile::decodeName(one->d_name), path = before + name;
+                struct stat s = {};
+                if (one->d_type == DT_DIR || (one->d_type == DT_UNKNOWN && fstatat(dirfd(dir), one->d_name, &s, AT_SYMLINK_NOFOLLOW) == 0 && S_ISDIR(s.st_mode)))
+                    folders.push_back(path);
+                const bool file = one->d_type == DT_REG || S_ISREG(s.st_mode);
+                if (what.indexIn(name) >= 0 || (within && file && holds(path, what))) {
+                    Entry e = entry(name, path, dirfd(dir), one->d_name, types, seen);
+                    e.origin = folder == base ? QStringLiteral(".") : folder.mid(base.endsWith(QLatin1Char('/')) ? base.size() : base.size() + 1);
+                    found.append(e);
+                    ++all;
+                }
+                if (since.elapsed() > 250 && !found.isEmpty())
+                    tell(false);
+            }
+            closedir(dir);
+        }
+        if (!*end)
+            tell(true);
+    });
+    connect(thread, &QThread::finished, thread, &QObject::deleteLater);
+    thread->start(QThread::LowPriority);
+}
+
 void Folder::setFilter(const QString &text) { if (text != m_filter) { m_filter = text; show(true); emit shownChanged(); } }
 void Folder::setSort(const QString &sort) { if (sort != m_sort) { m_sort = sort; show(true); emit shownChanged(); } }
 void Folder::setDown(bool down) { if (down != m_down) { m_down = down; show(true); emit shownChanged(); } }
-void Folder::setHidden(bool hidden) { if (hidden != m_hidden) { m_hidden = hidden; show(true); emit shownChanged(); } }
+void Folder::setHidden(bool hidden) { if (hidden != m_hidden) { m_hidden = hidden; m_seek.isEmpty() ? show(true) : search(); emit shownChanged(); } }
 
 /** From all there is to what is shown. When only a few things changed, only those move: the list stays where it was scrolled to. */
 void Folder::show(bool fresh)

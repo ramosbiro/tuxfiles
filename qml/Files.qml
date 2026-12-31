@@ -17,7 +17,9 @@ Item {
     readonly property real wideSize: 92
     readonly property real wideKind: width > 760 ? 190 : 0
     readonly property real wideWhen: width > 520 ? 150 : 0
-    readonly property real wideOrigin: bin && width > 640 ? width * 0.3 : 0
+    readonly property bool far: bin || folder.seek !== ""    // each thing comes from a place of its own
+    readonly property real wideOrigin: far && width > 560 ? width * 0.3 : 0
+    property string target: ""          // the folder under what is being dragged
 
     function rename(row) { renaming = folder.at(row).path; view.positionViewAtIndex(row, GridView.Contain) }
     function finishRename(path, name) {
@@ -100,13 +102,14 @@ Item {
         property bool holding: false
         property bool adding: false
         property bool moved: false
+        property int late: -1       // of many that are chosen: only when it is let go does one stay alone
         z: -1
         width: view.width; height: Math.max(view.contentHeight, view.height)
         acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
         function rowAt(x, y) { return view.indexAt(x, y) }
         onPressed: mouse => {
             touch = mouse.source !== Qt.MouseEventNotSynthesized
-            holding = moved = false; from = Qt.point(mouse.x, mouse.y); me.forceActiveFocus()
+            late = -1; holding = moved = false; from = Qt.point(mouse.x, mouse.y); me.forceActiveFocus()
             const row = rowAt(mouse.x, mouse.y)
             if (touch) return
             adding = !!(mouse.modifiers & Qt.ControlModifier)
@@ -116,6 +119,8 @@ Item {
                 me.menu(row >= 0)
             } else if (row < 0) {
                 if (!adding) me.folder.pickNone()
+            } else if (mouse.button === Qt.LeftButton && !mouse.modifiers && me.folder.at(row).picked) {
+                late = row
             } else if (mouse.button === Qt.LeftButton) {
                 me.folder.pick(row, adding, !!(mouse.modifiers & Qt.ShiftModifier))
             }
@@ -123,6 +128,13 @@ Item {
         onPositionChanged: mouse => {
             if (touch || !(pressedButtons & Qt.LeftButton)) return
             if (!banding && Math.abs(mouse.x - from.x) + Math.abs(mouse.y - from.y) < 10) return
+            if (!banding && moved) return
+            if (!banding && rowAt(from.x, from.y) >= 0) {
+                moved = true; late = -1
+                const it = me.folder.at(rowAt(from.x, from.y)), all = it.picked ? me.folder.paths() : adding ? me.folder.paths().concat([it.path]) : [it.path]
+                if (!me.bin) Qt.callLater(() => app.drag(win, all, it.icon))
+                return
+            }
             banding = moved = true
             band.x = Math.min(from.x, mouse.x); band.y = Math.min(from.y, mouse.y); band.width = Math.abs(from.x - mouse.x); band.height = Math.abs(from.y - mouse.y)
             const rows = [], n = me.folder.count, across = me.lines ? 1 : view.across, w = me.lines ? width : view.cellWidth, h = me.lines ? 36 : view.cellHeight
@@ -131,7 +143,7 @@ Item {
                     if (r * across + c < n) rows.push(r * across + c)
             me.folder.pickRows(rows, adding)
         }
-        onReleased: banding = false
+        onReleased: { banding = false; if (late >= 0) { const row = late; late = -1; me.folder.pick(row) } }
         onCanceled: banding = false
         onClicked: mouse => {
             const row = rowAt(mouse.x, mouse.y)
@@ -184,7 +196,7 @@ Item {
             required property bool picked
             required property bool isHidden
             width: grid.cellWidth; height: grid.cellHeight
-            Rectangle { anchors { fill: parent; margins: 3 } radius: win.r(14); color: picked ? win.chosen : over.hovered ? win.over : "transparent"; border.width: picked || me.folder.current === index ? 1 : 0; border.color: picked ? win.accent : win.line }
+            Rectangle { anchors { fill: parent; margins: 3 } radius: win.r(14); color: picked || me.target === path ? win.chosen : over.hovered ? win.over : "transparent"; border.width: picked || me.target === path || me.folder.current === index ? 1 : 0; border.color: picked || me.target === path ? win.accent : win.line }
             HoverHandler { id: over; acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad }
             Column {
                 x: 8; y: 9; width: parent.width - 16; spacing: 5; opacity: isHidden || app.cut.indexOf(path) >= 0 ? 0.5 : 1
@@ -213,7 +225,7 @@ Item {
         id: head
         visible: me.lines; x: 18; width: me.width - 36; height: 30
         Column1 { text: win.t("name"); sort: "name"; width: parent.width - me.wideOrigin - me.wideWhen - me.wideKind - me.wideSize; leftPadding: 44 }
-        Column1 { text: win.t("origin"); width: me.wideOrigin; enabled: false }
+        Column1 { text: win.t(me.bin ? "origin" : "folder"); width: me.wideOrigin; enabled: false }
         Column1 { text: me.bin ? win.t("deleted") : win.t("changed"); sort: "when"; width: me.wideWhen }
         Column1 { text: win.t("kind"); sort: "kind"; width: me.wideKind }
         Column1 { text: win.t("size"); sort: "size"; width: me.wideSize; atEnd: true }
@@ -243,7 +255,7 @@ Item {
             required property bool picked
             required property bool isHidden
             width: list.width; height: 36
-            Rectangle { anchors { fill: parent; margins: 1 } radius: win.r(10); color: one.picked ? win.chosen : over.hovered ? win.over : "transparent"; border.width: one.picked || me.folder.current === one.index ? 1 : 0; border.color: one.picked ? win.accent : win.line }
+            Rectangle { anchors { fill: parent; margins: 1 } radius: win.r(10); color: one.picked || me.target === one.path ? win.chosen : over.hovered ? win.over : "transparent"; border.width: one.picked || me.target === one.path || me.folder.current === one.index ? 1 : 0; border.color: one.picked || me.target === one.path ? win.accent : win.line }
             HoverHandler { id: over; acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad }
             Row {
                 x: 8; width: parent.width - 16; height: parent.height; opacity: one.isHidden || app.cut.indexOf(one.path) >= 0 ? 0.5 : 1
@@ -252,7 +264,7 @@ Item {
                     Picture { x: 8; anchors.verticalCenter: parent.verticalCenter; side: 24; path: one.path; icon: one.icon; link: one.link }
                     Name { x: 44; width: parent.width - 56; anchors.verticalCenter: parent.verticalCenter; path: one.path; text: one.name }
                 }
-                Label { width: me.wideOrigin; visible: width > 0; rightPadding: 12; height: parent.height; verticalAlignment: Text.AlignVCenter; elide: Text.ElideMiddle; color: win.dim; text: one.origin }
+                Label { width: me.wideOrigin; visible: width > 0; rightPadding: 12; height: parent.height; verticalAlignment: Text.AlignVCenter; elide: Text.ElideMiddle; color: win.dim; text: one.origin === "." ? win.where(me.folder.path) : one.origin }
                 Label { width: me.wideWhen; visible: width > 0; height: parent.height; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight; color: win.dim; text: one.when ? app.date(one.when) : "" }
                 Label { width: me.wideKind; visible: width > 0; rightPadding: 12; height: parent.height; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight; color: win.dim; text: one.dir ? win.t("folder") : one.kind }
                 Label { width: me.wideSize; height: parent.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight; color: win.dim; text: one.dir ? "" : app.size(one.size) }
@@ -260,9 +272,20 @@ Item {
         }
     }
 
+    Landing {
+        id: landing
+        anchors.fill: parent
+        function rowAt(p) { const v = me.view, q = mapToItem(v, p.x, p.y); return q.y < 0 ? -1 : v.indexAt(q.x + v.contentX, q.y + v.contentY) }
+        onPositionChanged: drag => { const row = rowAt(drag), it = row >= 0 ? me.folder.at(row) : null; me.target = it && it.dir && !it.picked && !me.bin ? it.path : "" }
+        onExited: me.target = ""
+        to: me.target || (me.folder.seek ? "" : me.folder.path)
+        Rectangle { anchors { fill: parent; margins: 4 } visible: landing.containsDrag && !me.target && landing.to; color: "transparent"; radius: win.r(14); border.width: 2; border.color: win.accent; opacity: 0.6 }
+        Timer { interval: 16; repeat: true; running: landing.containsDrag; onTriggered: { const y = landing.drag.y, v = me.view, by = y < 40 ? -9 : y > landing.height - 40 ? 9 : 0; if (by) v.contentY = Math.max(0, Math.min(Math.max(0, v.contentHeight - v.height), v.contentY + by)) } }
+    }
+
     Column {
         anchors.centerIn: parent; spacing: 12; visible: me.folder.count === 0 && !me.folder.reading; width: Math.min(420, parent.width - 40)
-        Glyph { anchors.horizontalCenter: parent.horizontalCenter; side: 42; ink: win.dim; name: me.folder.error ? "eye-off" : me.folder.filter ? "search" : me.bin ? "trash" : "folder" }
-        Label { width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.Wrap; color: win.dim; text: me.folder.error ? win.t("cannot_open") + "\n" + me.folder.error : me.folder.filter ? win.t("nothing_found") : me.bin ? win.t("trash_empty") : win.t("empty") }
+        Glyph { anchors.horizontalCenter: parent.horizontalCenter; side: 42; ink: win.dim; name: me.folder.error ? "eye-off" : me.folder.filter || me.folder.seek ? "search" : me.bin ? "trash" : "folder" }
+        Label { width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.Wrap; color: win.dim; text: me.folder.error ? win.t("cannot_open") + "\n" + me.folder.error : me.folder.filter || me.folder.seek ? win.t("nothing_found") : me.bin ? win.t("trash_empty") : win.t("empty") }
     }
 }

@@ -14,6 +14,8 @@ FocusScope {
     readonly property alias files: shown
     property var spots: ({})
     signal menu(bool onItem)
+    signal touched()
+    TapHandler { acceptedButtons: Qt.LeftButton | Qt.RightButton; grabPermissions: PointerHandler.ApprovesTakeOverByAnything; onPressedChanged: if (pressed) me.touched() }
 
     function go(to, remember) {
         if (!to || to === path) return
@@ -36,7 +38,7 @@ FocusScope {
         const it = dir.at(row)
         if (bin) return
         if (it.dir) go(it.path)
-        else if (!app.open(it.path)) win.sorry(win.t("cannot_open"), it.path)
+        else if (!app.open(it.path)) win.openWith([it.path])
     }
     function focusHere() { if (computer) comp.forceActiveFocus(); else shown.forceActiveFocus() }
 
@@ -44,7 +46,7 @@ FocusScope {
     Computer { id: comp; anchors.fill: parent; visible: me.computer; onGo: path => me.go(path) }
     Files {
         id: shown
-        anchors.fill: parent; visible: !me.screen; folder: dir; lines: win.lines; zoom: win.zoom; focus: true
+        anchors.fill: parent; visible: !me.screen; folder: dir; lines: win.lines || dir.seek !== ""; zoom: win.zoom; focus: true
         onOpened: row => me.open(row)
         onMenu: onItem => me.menu(onItem)
         onZoomed: step => win.zoomBy(step)
@@ -52,8 +54,9 @@ FocusScope {
             if (event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier)) return
             if (shown.step(event)) event.accepted = true
             else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) { if (dir.current >= 0) me.open(dir.current); event.accepted = true }
+            else if (event.key === Qt.Key_Space) { win.peek(); event.accepted = true }
             else if (event.key === Qt.Key_Backspace) { win.up(); event.accepted = true }
-            else if (event.key === Qt.Key_Escape) { if (dir.filter) win.clearFilter(); else dir.pickNone(); event.accepted = true }
+            else if (event.key === Qt.Key_Escape) { if (dir.filter || dir.seek) win.clearFilter(); else dir.pickNone(); event.accepted = true }
             else if (event.text.length === 1 && event.text > " " && event.key !== Qt.Key_Delete) { win.typeFilter(event.text); event.accepted = true }
         }
     }
