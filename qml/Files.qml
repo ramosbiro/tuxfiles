@@ -69,7 +69,7 @@ Item {
             active: me.renaming === nm.path; width: parent.width; anchors.verticalCenter: nm.centre ? undefined : parent.verticalCenter
             sourceComponent: TextField {
                 id: field
-                text: nm.text; color: win.ink; selectionColor: win.accent; selectedTextColor: win.onAccent
+                text: nm.text; color: win.ink; selectionColor: win.accent; selectedTextColor: win.overAccent
                 horizontalAlignment: nm.centre ? Text.AlignHCenter : Text.AlignLeft
                 padding: 4; background: Rectangle { radius: 8; color: win.ground; border.color: win.accent }
                 Component.onCompleted: { forceActiveFocus(); const row = me.folder.at(me.folder.current), dot = text.lastIndexOf("."); select(0, !row.dir && dot > 0 ? dot : text.length) }
@@ -87,8 +87,8 @@ Item {
         property bool link: false
         property int side: 48
         width: side; height: side
-        Image { anchors.fill: parent; visible: thumb.status !== Image.Ready; source: "image://icon/" + pic.icon; sourceSize: Qt.size(pic.side * Screen.devicePixelRatio, pic.side * Screen.devicePixelRatio) }
-        Image { id: thumb; anchors.fill: parent; asynchronous: true; autoTransform: true; fillMode: Image.PreserveAspectFit; source: pic.picture && pic.side > 30 ? app.url(pic.path) : ""; sourceSize: Qt.size(256, 256) }
+        Image { anchors.fill: parent; visible: thumb.status !== Image.Ready; source: "image://icon/" + skin.turn + "/" + pic.icon; sourceSize: Qt.size(pic.side * Screen.devicePixelRatio, pic.side * Screen.devicePixelRatio) }
+        Image { id: thumb; anchors.fill: parent; asynchronous: true; autoTransform: true; fillMode: Image.PreserveAspectFit; source: win.thumbs && pic.picture && pic.side > 30 ? app.url(pic.path) : ""; sourceSize: Qt.size(256, 256) }
         Rectangle { visible: pic.link; anchors { right: parent.right; bottom: parent.bottom } width: 16; height: 16; radius: 8; color: win.panel; border.color: win.line; Glyph { anchors.centerIn: parent; name: "external-link"; side: 10 } }
     }
     component Mouse: MouseArea {
@@ -99,13 +99,14 @@ Item {
         property bool banding: false
         property bool holding: false
         property bool adding: false
+        property bool moved: false
         z: -1
         width: view.width; height: Math.max(view.contentHeight, view.height)
         acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
         function rowAt(x, y) { return view.indexAt(x, y) }
         onPressed: mouse => {
             touch = mouse.source !== Qt.MouseEventNotSynthesized
-            holding = false; from = Qt.point(mouse.x, mouse.y); me.forceActiveFocus()
+            holding = moved = false; from = Qt.point(mouse.x, mouse.y); me.forceActiveFocus()
             const row = rowAt(mouse.x, mouse.y)
             if (touch) return
             adding = !!(mouse.modifiers & Qt.ControlModifier)
@@ -122,7 +123,7 @@ Item {
         onPositionChanged: mouse => {
             if (touch || !(pressedButtons & Qt.LeftButton)) return
             if (!banding && Math.abs(mouse.x - from.x) + Math.abs(mouse.y - from.y) < 10) return
-            banding = true
+            banding = moved = true
             band.x = Math.min(from.x, mouse.x); band.y = Math.min(from.y, mouse.y); band.width = Math.abs(from.x - mouse.x); band.height = Math.abs(from.y - mouse.y)
             const rows = [], n = me.folder.count, across = me.lines ? 1 : view.across, w = me.lines ? width : view.cellWidth, h = me.lines ? 36 : view.cellHeight
             for (let r = Math.max(0, Math.floor(band.y / h)); r <= Math.floor((band.y + band.height) / h); ++r)
@@ -135,12 +136,13 @@ Item {
         onClicked: mouse => {
             const row = rowAt(mouse.x, mouse.y)
             if (mouse.button === Qt.MiddleButton && row >= 0 && me.folder.at(row).dir) return win.openTab(me.folder.at(row).path)
+            if (!touch && win.oneClick && mouse.button === Qt.LeftButton && row >= 0 && !moved && !(mouse.modifiers & (Qt.ControlModifier | Qt.ShiftModifier))) return me.opened(row)
             if (!touch || holding) return
             if (row < 0) me.folder.pickNone()
             else if (me.folder.selected > 0) me.folder.pick(row, true)
             else me.opened(row)
         }
-        onDoubleClicked: mouse => { const row = rowAt(mouse.x, mouse.y); if (!touch && mouse.button === Qt.LeftButton && row >= 0 && !(mouse.modifiers & (Qt.ControlModifier | Qt.ShiftModifier))) me.opened(row) }
+        onDoubleClicked: mouse => { const row = rowAt(mouse.x, mouse.y); if (!touch && !win.oneClick && mouse.button === Qt.LeftButton && row >= 0 && !(mouse.modifiers & (Qt.ControlModifier | Qt.ShiftModifier))) me.opened(row) }
         onPressAndHold: mouse => {
             if (!touch) return
             holding = true
@@ -182,7 +184,7 @@ Item {
             required property bool picked
             required property bool isHidden
             width: grid.cellWidth; height: grid.cellHeight
-            Rectangle { anchors { fill: parent; margins: 3 } radius: 14; color: picked ? win.chosen : over.hovered ? win.over : "transparent"; border.width: picked || me.folder.current === index ? 1 : 0; border.color: picked ? win.accent : win.line }
+            Rectangle { anchors { fill: parent; margins: 3 } radius: win.r(14); color: picked ? win.chosen : over.hovered ? win.over : "transparent"; border.width: picked || me.folder.current === index ? 1 : 0; border.color: picked ? win.accent : win.line }
             HoverHandler { id: over; acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad }
             Column {
                 x: 8; y: 9; width: parent.width - 16; spacing: 5; opacity: isHidden || app.cut.indexOf(path) >= 0 ? 0.5 : 1
@@ -241,7 +243,7 @@ Item {
             required property bool picked
             required property bool isHidden
             width: list.width; height: 36
-            Rectangle { anchors { fill: parent; margins: 1 } radius: 10; color: one.picked ? win.chosen : over.hovered ? win.over : "transparent"; border.width: one.picked || me.folder.current === one.index ? 1 : 0; border.color: one.picked ? win.accent : win.line }
+            Rectangle { anchors { fill: parent; margins: 1 } radius: win.r(10); color: one.picked ? win.chosen : over.hovered ? win.over : "transparent"; border.width: one.picked || me.folder.current === one.index ? 1 : 0; border.color: one.picked ? win.accent : win.line }
             HoverHandler { id: over; acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad }
             Row {
                 x: 8; width: parent.width - 16; height: parent.height; opacity: one.isHidden || app.cut.indexOf(one.path) >= 0 ? 0.5 : 1

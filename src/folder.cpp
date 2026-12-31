@@ -52,7 +52,7 @@ static Entry entry(const QString &name, const QString &path, int at, const char 
     auto type = seen.find(end);
     if (type == seen.end())
         type = seen.insert(end, types.mimeTypeForFile(name, QMimeDatabase::MatchExtension));
-    e.icon = type->iconName();
+    e.icon = type->iconName() + QLatin1Char(',') + type->genericIconName();
     e.kind = type->comment();
     e.picture = type->name().startsWith(QLatin1String("image/")) && e.size < 40 * 1024 * 1024;
     return e;

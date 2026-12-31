@@ -17,7 +17,7 @@ Flickable {
         property real used: -1
         signal leave()
         width: all.width; implicitHeight: 34; hoverEnabled: true; focusPolicy: Qt.NoFocus
-        background: Rectangle { radius: 11; color: me.here && me.here === l.path ? win.soft : l.hovered ? win.over : "transparent"; border.width: me.here && me.here === l.path ? 1 : 0; border.color: win.line }
+        background: Rectangle { radius: win.r(11); color: me.here && me.here === l.path ? win.soft : l.hovered ? win.over : "transparent"; border.width: me.here && me.here === l.path ? 1 : 0; border.color: win.line }
         contentItem: Item {
             Glyph { x: 6; anchors.verticalCenter: parent.verticalCenter; name: l.glyph }
             Label { anchors { left: parent.left; leftMargin: 34; right: parent.right; rightMargin: l.leaves ? 34 : 6; verticalCenter: parent.verticalCenter } text: l.text; elide: Text.ElideRight; color: win.ink }

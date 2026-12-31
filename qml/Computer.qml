@@ -16,7 +16,7 @@ Flickable {
         property bool leaves: false
         signal leave()
         width: all.cell; height: used >= 0 || note ? 92 : 64; hoverEnabled: true
-        background: Rectangle { radius: 16; color: c.down ? win.press : c.hovered ? win.over : win.panel; border.color: c.activeFocus ? win.accent : win.line }
+        background: Rectangle { radius: win.r(16); color: c.down ? win.press : c.hovered ? win.over : win.panel; border.color: c.activeFocus ? win.accent : win.line }
         contentItem: Item {
             Glyph { id: g; x: 10; anchors.verticalCenter: parent.verticalCenter; name: c.glyph; side: 30 }
             Column {

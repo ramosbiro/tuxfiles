@@ -7,23 +7,32 @@ ApplicationWindow {
     width: app.setting("width", 1180); height: app.setting("height", 740); minimumWidth: 420; minimumHeight: 360
     visible: true
     title: page ? where(page.path) : "TuxFiles"
-    color: ground
+    color: Qt.alpha(ground, look.air / 100)
 
-    // colours: from the system, black where it is dark
+    // colours: from the system, black where it is dark, or as the look says; what is not said is made from the ground and the ink
     SystemPalette { id: sys }
-    readonly property bool dark: sys.window.hslLightness < 0.5
-    readonly property color ground: dark ? "#000000" : "#ffffff"
-    readonly property color panel: dark ? "#0c0c0d" : "#f7f7f8"
-    readonly property color ink: dark ? "#f2f2f3" : "#161618"
-    readonly property color dim: dark ? "#9a9aa1" : "#66666d"
-    readonly property color line: dark ? "#2a2a2e" : "#dcdce0"
-    readonly property color soft: dark ? "#1c1c1f" : "#ececef"
-    readonly property color over: dark ? "#151517" : "#f0f0f3"
-    readonly property color press: dark ? "#242428" : "#e2e2e6"
-    readonly property color accent: sys.highlight
-    readonly property color onAccent: accent.hslLightness > 0.62 ? "#000000" : "#ffffff"
-    readonly property color chosen: Qt.alpha(accent, dark ? 0.24 : 0.16)
-    readonly property color red: dark ? "#f0525a" : "#c92a35"
+    readonly property var look: skin.look
+    readonly property color main: look.tint || (look.border && look.border !== "auto" ? look.border : "") || look.folder
+    readonly property bool dark: look.scheme ? look.scheme === "dark" : sys.window.hslLightness < 0.5
+    function mix(a: color, b: color, part: real): color { return Qt.rgba(a.r + (b.r - a.r) * part, a.g + (b.g - a.g) * part, a.b + (b.b - a.b) * part, 1) }
+    function pick(value, plain) { return value === "auto" ? main : value || plain }
+    function r(n) { return Math.min(n * look.curve / 16, n + 8) }
+    readonly property color ground: look.paper === "auto" ? mix(dark ? "#08090b" : "#ffffff", main, dark ? 0.16 : 0.13) : look.paper || (dark ? "#000000" : "#ffffff")
+    readonly property bool deep: ground.hslLightness < 0.5   // what is written has to be seen on it
+    readonly property color ink: pick(look.ink, deep ? "#f2f2f3" : "#161618")
+    readonly property color panel: mix(ground, deep ? "#f2f2f3" : "#161618", deep ? 0.05 : 0.03)
+    readonly property color dim: mix(ground, ink, deep ? 0.64 : 0.68)
+    readonly property color line: pick(look.line, mix(ground, deep ? "#f2f2f3" : "#161618", deep ? 0.17 : 0.15))
+    readonly property color soft: mix(ground, deep ? "#f2f2f3" : "#161618", deep ? 0.115 : 0.08)
+    readonly property color over: mix(ground, deep ? "#f2f2f3" : "#161618", deep ? 0.085 : 0.06)
+    readonly property color press: mix(ground, deep ? "#f2f2f3" : "#161618", deep ? 0.15 : 0.12)
+    readonly property color accent: pick(look.accent, sys.highlight)
+    function light(c: color): real { const f = v => v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b) }
+    readonly property color overAccent: light(accent) > 0.24 ? "#000000" : "#ffffff"
+    readonly property color chosen: Qt.alpha(accent, deep ? 0.24 : 0.16)
+    readonly property color red: deep ? "#f0525a" : "#c92a35"
+    readonly property color detail: pick(look.glyph, ink)
+    readonly property real rim: look.rim
 
     // what is remembered
     property bool lines: app.setting("lines", false)
@@ -38,18 +47,42 @@ ApplicationWindow {
     onShowDetailsChanged: app.keep("details", showDetails)
     onSortChanged: app.keep("sort", sort)
     onSortDownChanged: app.keep("sortDown", sortDown)
+    property string first: app.setting("first", "computer")       // computer, home or last
+    property bool oneClick: app.setting("oneClick", false)
+    property bool askTrash: app.setting("askTrash", false)
+    property bool thumbs: app.setting("thumbs", true)
+    property bool showSide: app.setting("side", true)
+    property bool showStatus: app.setting("status", true)
+    property bool named: app.setting("words", true)                // next to the drawings of the buttons
+    property string hiddenTools: app.setting("hiddenTools", "")    // the buttons that were taken away: "cut copy"
+    function has(tool) { return (" " + hiddenTools + " ").indexOf(" " + tool + " ") < 0 }
+    function setTool(tool, on) { hiddenTools = hiddenTools.split(" ").filter(x => x && x !== tool).concat(on ? [] : [tool]).join(" ") }
+    onFirstChanged: app.keep("first", first)
+    onOneClickChanged: app.keep("oneClick", oneClick)
+    onAskTrashChanged: app.keep("askTrash", askTrash)
+    onThumbsChanged: app.keep("thumbs", thumbs)
+    onShowSideChanged: app.keep("side", showSide)
+    onShowStatusChanged: app.keep("status", showStatus)
+    onNamedChanged: app.keep("words", named)
+    onHiddenToolsChanged: app.keep("hiddenTools", hiddenTools)
+    function restoreAll() {
+        lines = false; zoom = 72; showHidden = false; showDetails = true; sort = "name"; sortDown = false; first = "computer"; oneClick = false; askTrash = false; thumbs = true
+        showSide = true; showStatus = true; named = true; hiddenTools = ""; app.speak(""); skin.reset(); skin.follows = true
+    }
+    function settings() { for (let i = 0; i < tabs.count; ++i) if (pages.itemAt(i).path === "settings:") { bar.now = i; return } openTab("settings:") }
     onClosing: event => {
         if (work.busy) {
             event.accepted = false
             sheet.show({title: t("still_working"), body: t("still_working_note"), answers: [{text: t("wait"), main: true}, {text: t("stop_close"), act: () => { work.stop(); leaving.start() }}]})
         } else if (visibility === Window.Windowed) { app.keep("width", width); app.keep("height", height) }
+        if (event.accepted && page) app.keep("last", page.path)
     }
     Timer { id: leaving; interval: 100; repeat: true; onTriggered: if (!work.busy) Qt.quit() }
 
     function t(key) { return app.texts[key] || key }
     function name(n) { return n[0] === "@" ? t(n.slice(1)) : n }
     function why(w) { return w[0] === "@" ? t("err_" + w.slice(1)) : w }
-    function where(path) { return path === "computer:" ? t("computer") : path === "trash:" ? t("trash") : path === app.home ? t("home") : path === "/" ? t("system") : path.split("/").pop() }
+    function where(path) { return path === "computer:" ? t("computer") : path === "trash:" ? t("trash") : path === "settings:" ? t("settings") : path === app.home ? t("home") : path === "/" ? t("system") : path.split("/").pop() }
     function lasts(s) { return s < 60 ? t("seconds_left").arg(Math.max(1, s)) : s < 3600 ? t("minutes_left").arg(Math.round(s / 60)) : t("hours_left").arg((s / 3600).toFixed(1)) }
     function diskGlyph(kind) { return ({usb: "device-usb", disc: "disc", network: "server"})[kind] || "server-2" }
     function sorry(title, body) { sheet.show({title: title, body: body, answers: [{text: t("ok"), main: true}]}) }
@@ -57,7 +90,7 @@ ApplicationWindow {
     // tabs
     readonly property var page: { pages.count; const it = pages.itemAt(bar.now); return it || null }
     readonly property var folder: page ? page.folder : null
-    readonly property bool inFolder: page && !page.computer && !page.bin
+    readonly property bool inFolder: page && !page.screen && !page.bin
     ListModel { id: tabs }
     function openTab(path) { tabs.append({start: path}); bar.now = tabs.count - 1 }
     function closeTab(i) {
@@ -66,16 +99,16 @@ ApplicationWindow {
         tabs.remove(i)
         bar.now = Math.min(now > i ? now - 1 : now, tabs.count - 1)
     }
-    Component.onCompleted: { if (app.start.length) app.start.forEach(p => openTab(p)); else openTab("computer:") }
+    Component.onCompleted: { if (app.start.length) app.start.forEach(p => openTab(p)); else openTab(first === "home" ? app.home : first === "last" ? app.reach(app.setting("last", ""), "") || "computer:" : "computer:") }
 
     // what is done
     function go(path) { page.go(path) }
-    function up() { const to = page.computer ? "" : page.bin || page.path === "/" ? "computer:" : app.parentOf(page.path); page.go(to) }
+    function up() { const to = page.computer ? "" : page.screen || page.bin || page.path === "/" ? "computer:" : app.parentOf(page.path); page.go(to) }
     function enter(disk) { if (disk.path) page.go(disk.path); else places.mount(disk.id) }
-    function chosen_() { return folder && !page.computer ? folder.paths() : [] }
+    function chosen_() { return folder && !page.screen ? folder.paths() : [] }
     function copy(cut) { const p = chosen_(); if (p.length && !(page.bin && cut)) app.put(p, cut) }
     function paste() { if (!inFolder) return; const it = app.take(); if (!it.paths || !it.paths.length) return; if (it.cut) work.move(it.paths, page.path); else work.copy(it.paths, page.path) }
-    function toTrash() { const p = chosen_(); if (!p.length) return; if (page.bin) erase(); else work.bin(p) }
+    function toTrash() { const p = chosen_(); if (!p.length) return; if (page.bin) return erase(); if (!askTrash) return work.bin(p); sheet.show({title: p.length === 1 ? t("trash_one").arg(p[0].split("/").pop()) : t("trash_many").arg(p.length), body: t("trash_note"), answers: [{text: t("to_trash"), main: true, act: () => work.bin(p)}, {text: t("cancel")}]}) }
     function erase(all) {
         if (all) folder.pickAll()
         const p = chosen_()
@@ -96,7 +129,7 @@ ApplicationWindow {
     function clearFilter() { filter.text = ""; if (page) page.focusHere() }
     function copyPlace() { const p = chosen_(); app.copyText(p.length ? p.join("\n") : page.path) }
     function terminal() { if (inFolder && !app.terminal(page.path)) sorry(t("no_terminal"), "") }
-    readonly property int many: folder && !page.computer ? folder.selected : 0
+    readonly property int many: folder && !page.screen ? folder.selected : 0
 
     Connections {
         target: work
@@ -113,6 +146,15 @@ ApplicationWindow {
             if (errors.length) sorry(errors.length === 1 ? t("failed_one") : t("failed_many").arg(errors.length), errors.slice(0, 5).map(e => { const p = e.split("\n"); return p[0].split("/").pop() + ": " + why(p.slice(1).join(" ")) }).join("\n") + (errors.length > 5 ? "\n…" : ""))
         }
     }
+    Connections {
+        target: skin
+        function onInstallEnded(problem) {
+            if (!problem) sheet.show({title: t("tuxstyle_ready"), body: t("tuxstyle_ready_note"), answers: [{text: t("open_tuxstyle"), main: true, act: () => skin.open()}, {text: t("later")}]})
+            else sheet.show({title: t("tuxstyle_failed"), body: t("get_" + problem) , answers: [{text: t("open_page"), main: true, act: () => app.web("https://github.com/ramosbiro/tuxstyle/releases/latest")}, {text: t("ok")}]})
+        }
+    }
+    function ask(what) { sheet.show(what) }
+    function getTuxStyle() { sheet.show({title: t("get_title"), body: t("get_note"), answers: [{text: t("get"), main: true, act: () => skin.install()}, {text: t("cancel")}]}) }
     Connections {
         target: places
         function onMounted(id, path) { page.go(path) }
@@ -148,6 +190,7 @@ ApplicationWindow {
     Key { sequences: ["Ctrl+-"]; onActivated: win.zoomBy(-1) }
     Key { sequences: ["Ctrl+1"]; onActivated: win.lines = false }
     Key { sequences: ["Ctrl+2"]; onActivated: win.lines = true }
+    Key { sequences: ["Ctrl+,"]; onActivated: win.settings() }
     Key { sequences: ["F4"]; onActivated: win.terminal() }
     Key { sequences: ["Alt+Return"]; onActivated: win.showDetails = !win.showDetails }
     TapHandler { acceptedButtons: Qt.BackButton; onTapped: win.page.goBack() }
@@ -155,7 +198,7 @@ ApplicationWindow {
 
     component Panel: Menu {
         topPadding: 6; bottomPadding: 6
-        background: Rectangle { implicitWidth: 260; radius: 16; color: win.panel; border.color: win.line }
+        background: Rectangle { implicitWidth: 260; radius: win.r(16); color: win.panel; border.width: win.rim; border.color: win.line }
         delegate: Component { Choice {} }
     }
     component Split: MenuSeparator { height: visible ? implicitHeight : 0; padding: 5; leftPadding: 14; rightPadding: 14; contentItem: Rectangle { implicitHeight: 1; color: win.line } }
@@ -180,9 +223,9 @@ ApplicationWindow {
                         readonly property var its: { pages.count; return pages.itemAt(index) }
                         width: Math.min(210, (bar.width - 70) / tabs.count - 4); height: 36; hoverEnabled: true; focusPolicy: Qt.NoFocus
                         text: its ? win.where(its.path) : ""
-                        background: Rectangle { radius: 12; color: tab.on ? win.soft : tab.hovered ? win.over : "transparent"; border.color: win.line; border.width: tab.on ? 1 : 0 }
+                        background: Rectangle { radius: win.r(12); color: tab.on ? win.soft : tab.hovered ? win.over : "transparent"; border.color: win.line; border.width: tab.on ? 1 : 0 }
                         contentItem: Item {
-                            Glyph { x: 6; anchors.verticalCenter: parent.verticalCenter; side: 16; name: tab.its ? (tab.its.computer ? "device-desktop" : tab.its.bin ? "trash" : tab.its.path === app.home ? "home" : "folder") : "" }
+                            Glyph { x: 6; anchors.verticalCenter: parent.verticalCenter; side: 16; name: tab.its ? (tab.its.path === "settings:" ? "settings" : tab.its.computer ? "device-desktop" : tab.its.bin ? "trash" : tab.its.path === app.home ? "home" : "folder") : "" }
                             Label { anchors { left: parent.left; leftMargin: 30; right: parent.right; rightMargin: 28; verticalCenter: parent.verticalCenter } text: tab.text; elide: Text.ElideRight; color: tab.on ? win.ink : win.dim }
                         }
                         Tool { anchors { right: parent.right; rightMargin: 4; verticalCenter: parent.verticalCenter } visible: tab.on || tab.hovered; implicitHeight: 28; implicitWidth: 28; glyph: "x"; hint: win.t("close_tab"); onClicked: win.closeTab(tab.index) }
@@ -198,7 +241,7 @@ ApplicationWindow {
         // where it is
         RowLayout {
             Layout.fillWidth: true; Layout.margins: 8; Layout.bottomMargin: 4; spacing: 2
-            Tool { glyph: "menu-2"; hint: win.t("side"); visible: win.width < 760; onClicked: drawer.open() }
+            Tool { glyph: "menu-2"; hint: win.t("side"); visible: win.width < 760 || !win.showSide; onClicked: drawer.open() }
             Tool { glyph: "arrow-left"; hint: win.t("back"); enabled: win.page && win.page.back.length > 0; onClicked: win.page.goBack() }
             Tool { glyph: "arrow-right"; hint: win.t("forward"); enabled: win.page && win.page.forth.length > 0; onClicked: win.page.goForth() }
             Tool { glyph: "arrow-up"; hint: win.t("up"); enabled: win.page && !win.page.computer; onClicked: win.up() }
@@ -207,7 +250,7 @@ ApplicationWindow {
                 property bool editing: false
                 function edit() { editing = true; address.text = win.page.path; address.forceActiveFocus(); address.selectAll() }
                 Layout.fillWidth: true; Layout.preferredHeight: 38; Layout.leftMargin: 6; Layout.rightMargin: 6
-                radius: 12; color: win.panel; border.color: editing ? win.accent : win.line
+                radius: win.r(12); color: win.panel; border.width: win.rim; border.color: editing ? win.accent : win.line
                 MouseArea { anchors.fill: parent; onClicked: trail.edit() }
                 ListView {
                     id: steps
@@ -234,7 +277,7 @@ ApplicationWindow {
                 }
                 TextField {
                     id: address
-                    visible: trail.editing; anchors.fill: parent; leftPadding: 14; verticalAlignment: Text.AlignVCenter; color: win.ink; selectionColor: win.accent; selectedTextColor: win.onAccent; background: null
+                    visible: trail.editing; anchors.fill: parent; leftPadding: 14; verticalAlignment: Text.AlignVCenter; color: win.ink; selectionColor: win.accent; selectedTextColor: win.overAccent; background: null
                     onAccepted: { const to = app.reach(text, win.page.path); if (to) { trail.editing = false; win.go(to); win.page.focusHere() } else { win.sorry(win.t("not_there"), text) } }
                     onActiveFocusChanged: if (!activeFocus) trail.editing = false
                     Keys.onEscapePressed: { trail.editing = false; win.page.focusHere() }
@@ -243,9 +286,9 @@ ApplicationWindow {
             TextField {
                 id: filter
                 Layout.preferredWidth: Math.min(230, win.width * 0.26); Layout.preferredHeight: 38
-                enabled: win.page && !win.page.computer
-                leftPadding: 36; rightPadding: 32; color: win.ink; placeholderText: win.t("filter"); placeholderTextColor: win.dim; selectionColor: win.accent; selectedTextColor: win.onAccent; verticalAlignment: Text.AlignVCenter
-                background: Rectangle { radius: 12; color: win.panel; border.color: filter.activeFocus ? win.accent : win.line; Glyph { x: 11; anchors.verticalCenter: parent.verticalCenter; name: "search"; side: 16; ink: win.dim } }
+                enabled: win.page && !win.page.screen
+                leftPadding: 36; rightPadding: 32; color: win.ink; placeholderText: win.t("filter"); placeholderTextColor: win.dim; selectionColor: win.accent; selectedTextColor: win.overAccent; verticalAlignment: Text.AlignVCenter
+                background: Rectangle { radius: win.r(12); color: win.panel; border.width: win.rim; border.color: filter.activeFocus ? win.accent : win.line; Glyph { x: 11; anchors.verticalCenter: parent.verticalCenter; name: "search"; side: 16; ink: win.dim } }
                 Tool { visible: filter.text; anchors { right: parent.right; rightMargin: 4; verticalCenter: parent.verticalCenter } implicitWidth: 28; implicitHeight: 28; glyph: "x"; hint: win.t("clear"); onClicked: win.clearFilter() }
                 onTextChanged: if (win.folder) win.folder.filter = text
                 Keys.onEscapePressed: win.clearFilter()
@@ -258,31 +301,32 @@ ApplicationWindow {
         // what can be done
         RowLayout {
             id: ribbon
-            readonly property bool tight: win.width < 980
+            readonly property bool tight: win.width < 980 || !win.named
             Layout.fillWidth: true; Layout.leftMargin: 8; Layout.rightMargin: 8; Layout.bottomMargin: 6; spacing: 2
             Tool { glyph: "plus"; text: win.t("new"); enabled: win.inFolder; onClicked: fresh.popup(this, 0, height + 4) }
             Rectangle { Layout.preferredWidth: 1; Layout.preferredHeight: 20; Layout.margins: 6; color: win.line }
-            Tool { glyph: "cut"; hint: win.t("cut"); enabled: win.many > 0 && win.inFolder; onClicked: win.copy(true) }
-            Tool { glyph: "copy"; hint: win.t("copy"); enabled: win.many > 0; onClicked: win.copy(false) }
-            Tool { glyph: "clipboard"; hint: win.t("paste"); enabled: win.inFolder && app.canPaste; onClicked: win.paste() }
-            Tool { glyph: "edit"; hint: win.t("rename"); enabled: win.many === 1 && win.inFolder; onClicked: win.rename() }
-            Tool { glyph: "trash"; hint: win.t("to_trash"); enabled: win.many > 0; visible: !win.page || !win.page.bin; onClicked: win.toTrash() }
+            Tool { glyph: "cut"; hint: win.t("cut"); visible: win.has("cut"); enabled: win.many > 0 && win.inFolder; onClicked: win.copy(true) }
+            Tool { glyph: "copy"; hint: win.t("copy"); visible: win.has("copy"); enabled: win.many > 0; onClicked: win.copy(false) }
+            Tool { glyph: "clipboard"; hint: win.t("paste"); visible: win.has("paste"); enabled: win.inFolder && app.canPaste; onClicked: win.paste() }
+            Tool { glyph: "edit"; hint: win.t("rename"); visible: win.has("rename"); enabled: win.many === 1 && win.inFolder; onClicked: win.rename() }
+            Tool { glyph: "trash"; hint: win.t("to_trash"); enabled: win.many > 0; visible: win.has("trash") && (!win.page || !win.page.bin); onClicked: win.toTrash() }
             Tool { glyph: "history"; text: win.t("restore"); enabled: win.many > 0; visible: win.page && win.page.bin; onClicked: win.restore() }
             Tool { glyph: "trash-x"; text: win.t("empty_trash"); visible: win.page && win.page.bin; enabled: win.folder && win.folder.count > 0; onClicked: win.erase(true) }
             Rectangle { Layout.preferredWidth: 1; Layout.preferredHeight: 20; Layout.margins: 6; color: win.line }
-            Tool { glyph: "arrow-back-up"; text: win.t("undo"); small: ribbon.tight; hint: work.undoName ? win.t("undo_" + work.undoName) : win.t("undo"); enabled: work.undoName !== "" && !work.busy; onClicked: work.undo() }
+            Tool { glyph: "arrow-back-up"; text: win.t("undo"); visible: win.has("undo"); small: ribbon.tight; hint: work.undoName ? win.t("undo_" + work.undoName) : win.t("undo"); enabled: work.undoName !== "" && !work.busy; onClicked: work.undo() }
             Item { Layout.fillWidth: true }
-            Tool { glyph: "arrows-sort"; text: win.t("sort"); small: ribbon.tight; enabled: win.page && !win.page.computer; onClicked: order.popup(this, 0, height + 4) }
-            Tool { glyph: "layout-grid"; hint: win.t("icons"); lit: !win.lines; enabled: win.page && !win.page.computer; onClicked: win.lines = false }
-            Tool { glyph: "layout-list"; hint: win.t("lines"); lit: win.lines; enabled: win.page && !win.page.computer; onClicked: win.lines = true }
-            Tool { glyph: "info-circle"; text: win.t("details"); small: ribbon.tight; lit: win.showDetails; visible: win.width > 860; onClicked: win.showDetails = !win.showDetails }
+            Tool { glyph: "arrows-sort"; text: win.t("sort"); visible: win.has("sort"); small: ribbon.tight; enabled: win.page && !win.page.screen; onClicked: order.popup(this, 0, height + 4) }
+            Tool { glyph: "layout-grid"; hint: win.t("icons"); lit: !win.lines; visible: win.has("view"); enabled: win.page && !win.page.screen; onClicked: win.lines = false }
+            Tool { glyph: "layout-list"; hint: win.t("lines"); lit: win.lines; visible: win.has("view"); enabled: win.page && !win.page.screen; onClicked: win.lines = true }
+            Tool { glyph: "info-circle"; text: win.t("details"); small: ribbon.tight; lit: win.showDetails; visible: win.has("details") && win.width > 860; enabled: win.page && !win.page.screen; onClicked: win.showDetails = !win.showDetails }
+            Tool { glyph: "settings"; hint: win.t("settings") + "  (Ctrl+,)"; lit: win.page && win.page.path === "settings:"; onClicked: win.settings() }
         }
         Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 1; color: win.line }
 
         RowLayout {
             Layout.fillWidth: true; Layout.fillHeight: true; spacing: 0
-            Side { Layout.preferredWidth: 212; Layout.fillHeight: true; visible: win.width >= 760; here: win.page ? win.page.path : ""; onGo: path => win.go(path); onGoNew: path => { if (path) win.openTab(path) } }
-            Rectangle { Layout.preferredWidth: 1; Layout.fillHeight: true; color: win.line; visible: win.width >= 760 }
+            Side { Layout.preferredWidth: 212; Layout.fillHeight: true; visible: win.showSide && win.width >= 760; here: win.page ? win.page.path : ""; onGo: path => win.go(path); onGoNew: path => { if (path) win.openTab(path) } }
+            Rectangle { Layout.preferredWidth: 1; Layout.fillHeight: true; color: win.line; visible: win.showSide && win.width >= 760 }
             Item {
                 Layout.fillWidth: true; Layout.fillHeight: true
                 Repeater {
@@ -295,7 +339,7 @@ ApplicationWindow {
                     id: toast
                     function say(text) { words.text = text; opacity = 1; gone.restart() }
                     anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 18 }
-                    width: words.implicitWidth + 32; height: 40; radius: 14; color: win.panel; border.color: win.line; opacity: 0; visible: opacity > 0
+                    width: words.implicitWidth + 32; height: 40; radius: win.r(14); color: win.panel; border.width: win.rim; border.color: win.line; opacity: 0; visible: opacity > 0
                     Behavior on opacity { NumberAnimation { duration: 160 } }
                     Timer { id: gone; interval: 3000; onTriggered: toast.opacity = 0 }
                     Label { id: words; anchors.centerIn: parent; color: win.ink }
@@ -304,17 +348,17 @@ ApplicationWindow {
             Rectangle { Layout.preferredWidth: 1; Layout.fillHeight: true; color: win.line; visible: info.visible }
             Flickable {
                 id: info
-                readonly property var it: { if (!win.folder || win.page.computer) return null; win.folder.selectedSize; win.folder.count; const i = win.folder.current; return win.many === 1 && i >= 0 ? win.folder.at(i) : null }
+                readonly property var it: { if (!win.folder || win.page.screen) return null; win.folder.selectedSize; win.folder.count; const i = win.folder.current; return win.many === 1 && i >= 0 ? win.folder.at(i) : null }
                 readonly property var more: it ? app.details(it.path) : ({})
-                visible: win.showDetails && win.width > 860 && win.page && !win.page.computer
+                visible: win.showDetails && win.width > 860 && win.page && !win.page.screen
                 Layout.preferredWidth: 256; Layout.fillHeight: true; contentHeight: facts.height + 32; clip: true
                 Column {
                     id: facts
                     x: 16; y: 16; width: parent.width - 32; spacing: 12
                     Item {
                         width: parent.width; height: 150
-                        Image { anchors.fill: parent; fillMode: Image.PreserveAspectFit; visible: big.status !== Image.Ready; sourceSize: Qt.size(192, 192); source: "image://icon/" + (info.it ? info.it.icon : win.many > 1 ? "edit-copy,document-multiple,folder" : win.page && win.page.bin ? "user-trash" : "folder-open,folder"); anchors.margins: 24 }
-                        Image { id: big; anchors.fill: parent; fillMode: Image.PreserveAspectFit; asynchronous: true; autoTransform: true; sourceSize: Qt.size(448, 448); source: info.it && info.it.picture ? app.url(info.it.path) : "" }
+                        Image { anchors.fill: parent; fillMode: Image.PreserveAspectFit; visible: big.status !== Image.Ready; sourceSize: Qt.size(192, 192); source: "image://icon/" + skin.turn + "/" + (info.it ? info.it.icon : win.many > 1 ? "folder" : win.page && win.page.bin ? "user-trash" : "folder-open,folder"); anchors.margins: 24 }
+                        Image { id: big; anchors.fill: parent; fillMode: Image.PreserveAspectFit; asynchronous: true; autoTransform: true; sourceSize: Qt.size(448, 448); source: win.thumbs && info.it && info.it.picture ? app.url(info.it.path) : "" }
                     }
                     Label { width: parent.width; wrapMode: Text.WrapAtWordBoundaryOrAnywhere; color: win.ink; font.pixelSize: 15; font.weight: Font.Medium; textFormat: Text.PlainText; text: info.it ? info.it.name : win.many > 1 ? win.t("chosen_many").arg(win.many) : win.page ? win.where(win.page.path) : "" }
                     Repeater {
@@ -335,15 +379,15 @@ ApplicationWindow {
                 }
             }
         }
-        Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 1; color: win.line }
+        Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 1; color: win.line; visible: win.showStatus }
 
         // how many
         RowLayout {
-            Layout.fillWidth: true; Layout.preferredHeight: 34; Layout.leftMargin: 18; Layout.rightMargin: 14; spacing: 12
-            Label { color: win.dim; font.pixelSize: 12; Layout.fillWidth: true; elide: Text.ElideRight; text: !win.folder || win.page.computer ? "" : (win.folder.count === 1 ? win.t("one_item") : win.t("many_items").arg(win.folder.count)) + (win.many ? "  ·  " + (win.many === 1 ? win.t("chosen_one") : win.t("chosen_many").arg(win.many)) + (win.folder.selectedSize ? "  ·  " + app.size(win.folder.selectedSize) : "") : "") }
+            Layout.fillWidth: true; Layout.preferredHeight: 34; visible: win.showStatus; Layout.leftMargin: 18; Layout.rightMargin: 14; spacing: 12
+            Label { color: win.dim; font.pixelSize: 12; Layout.fillWidth: true; elide: Text.ElideRight; text: !win.folder || win.page.screen ? "" : (win.folder.count === 1 ? win.t("one_item") : win.t("many_items").arg(win.folder.count)) + (win.many ? "  ·  " + (win.many === 1 ? win.t("chosen_one") : win.t("chosen_many").arg(win.many)) + (win.folder.selectedSize ? "  ·  " + app.size(win.folder.selectedSize) : "") : "") }
             Slider {
                 id: slide
-                visible: win.page && !win.page.computer && !win.lines; from: 40; to: 176; stepSize: 8; value: win.zoom; onMoved: win.zoom = value; focusPolicy: Qt.NoFocus
+                visible: win.page && !win.page.screen && !win.lines; from: 40; to: 176; stepSize: 8; value: win.zoom; onMoved: win.zoom = value; focusPolicy: Qt.NoFocus
                 Layout.preferredWidth: 130; Layout.preferredHeight: 24
                 background: Rectangle { x: 8; y: 11; width: slide.width - 16; height: 3; radius: 2; color: win.soft; Rectangle { width: parent.width * slide.position; height: 3; radius: 2; color: win.accent } }
                 handle: Rectangle { x: 8 + slide.position * (slide.width - 16) - 7; y: 5; width: 14; height: 14; radius: 7; color: win.ink }

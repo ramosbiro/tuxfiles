@@ -17,7 +17,7 @@ Popup {
     modal: true; focus: true; padding: 22
     width: Math.min(480, parent ? parent.width - 40 : 480)
     Overlay.modal: Rectangle { color: "#99000000" }
-    background: Rectangle { radius: 16; color: win.panel; border.color: win.line }
+    background: Rectangle { radius: win.r(16); color: win.panel; border.width: win.rim; border.color: win.line }
     onClosed: { const c = closing; closing = null; if (c) c() }
     contentItem: Column {
         spacing: 14
@@ -26,7 +26,7 @@ Popup {
         CheckBox {
             id: box
             visible: me.tick; text: me.tick
-            indicator: Rectangle { width: 20; height: 20; radius: 6; y: (box.height - 20) / 2; color: box.checked ? win.accent : "transparent"; border.color: box.checked ? win.accent : win.dim; Glyph { anchors.centerIn: parent; side: 14; name: "check"; ink: win.onAccent; visible: box.checked } }
+            indicator: Rectangle { width: 20; height: 20; radius: 6; y: (box.height - 20) / 2; color: box.checked ? win.accent : "transparent"; border.color: box.checked ? win.accent : win.dim; Glyph { anchors.centerIn: parent; side: 14; name: "check"; ink: win.overAccent; visible: box.checked } }
             contentItem: Label { leftPadding: 28; text: box.text; color: win.ink; verticalAlignment: Text.AlignVCenter }
         }
         Flow {
@@ -38,8 +38,8 @@ Popup {
                     required property var modelData
                     text: modelData.text; hoverEnabled: true; focus: !!modelData.main
                     implicitWidth: words.implicitWidth + 32; implicitHeight: 38
-                    background: Rectangle { radius: 12; color: one.modelData.main ? (one.modelData.danger ? win.red : win.accent) : one.hovered ? win.over : "transparent"; border.color: one.activeFocus ? win.ink : win.line; border.width: one.modelData.main && !one.activeFocus ? 0 : 1; opacity: one.hovered && one.modelData.main ? 0.88 : 1 }
-                    contentItem: Label { id: words; text: one.text; color: one.modelData.main ? (one.modelData.danger ? "#ffffff" : win.onAccent) : win.ink; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+                    background: Rectangle { radius: win.r(12); color: one.modelData.main ? (one.modelData.danger ? win.red : win.accent) : one.hovered ? win.over : "transparent"; border.color: one.activeFocus ? win.ink : win.line; border.width: one.modelData.main && !one.activeFocus ? 0 : 1; opacity: one.hovered && one.modelData.main ? 0.88 : 1 }
+                    contentItem: Label { id: words; text: one.text; color: one.modelData.main ? (one.modelData.danger ? "#ffffff" : win.overAccent) : win.ink; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
                     onClicked: { const act = modelData.act, all = box.checked; me.closing = null; me.close(); if (act) act(all) }
                     Keys.onReturnPressed: clicked()
                     Keys.onEnterPressed: clicked()

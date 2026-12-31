@@ -7,7 +7,7 @@ Rectangle {
     Timer { running: work.busy; interval: 500; onTriggered: me.late = true }
     Connections { target: work; function onChanged() { if (!work.busy) me.late = false } }
     visible: work.busy && late
-    width: 340; height: col.height + 28; radius: 16; color: win.panel; border.color: win.line
+    width: 340; height: col.height + 28; radius: win.r(16); color: win.panel; border.width: win.rim; border.color: win.line
     Column {
         id: col
         x: 16; y: 14; width: parent.width - 32; spacing: 9

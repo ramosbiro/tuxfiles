@@ -9,7 +9,9 @@
 class App : public QObject
 {
     Q_OBJECT
-    Q_PROPERTY(QVariantMap texts MEMBER m_texts CONSTANT)
+    Q_PROPERTY(QVariantMap texts MEMBER m_texts NOTIFY textsChanged)
+    Q_PROPERTY(QVariantMap languages MEMBER m_languages CONSTANT)
+    Q_PROPERTY(QString qt READ qt CONSTANT)
     Q_PROPERTY(QString home READ home CONSTANT)
     Q_PROPERTY(QVariantList folders READ folders CONSTANT)
     Q_PROPERTY(QStringList cut MEMBER m_cut NOTIFY clipboardChanged)
@@ -22,6 +24,7 @@ public:
     QVariantList folders() const;
     bool canPaste() const;
     QString version() const;
+    QString qt() const { return QString::fromLatin1(qVersion()); }
 
     Q_INVOKABLE void put(const QStringList &paths, bool cut);
     Q_INVOKABLE QVariantMap take();              // {paths, cut}
@@ -36,12 +39,17 @@ public:
     Q_INVOKABLE QVariantMap details(const QString &path) const;
     Q_INVOKABLE QVariant setting(const QString &key, const QVariant &plain) const;
     Q_INVOKABLE void keep(const QString &key, const QVariant &value);
+    Q_INVOKABLE void speak(const QString &language);  // "": the one of the system
+    Q_INVOKABLE void web(const QString &address) const;
+    Q_INVOKABLE void look();  // whether there is a newer version
 
 signals:
     void clipboardChanged();
+    void textsChanged();
+    void looked(const QString &version, const QString &problem);
 
 private:
-    QVariantMap m_texts;
+    QVariantMap m_texts, m_languages;
     QStringList m_cut, m_start;
     mutable QSettings m_settings;
 };

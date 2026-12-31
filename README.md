@@ -15,7 +15,13 @@ A file manager of its own, the same on every Linux: Debian, Ubuntu, Fedora, Arch
 - **Trash**, the same one the other programs use, with restore.
 - Mouse, keyboard and touch.
 
-It takes the colours and the icons of your system.
+- **Settings** for everything: colours, the folders and icons, corners, borders, opacity, which buttons are shown, how it behaves, language and shortcuts.
+
+## With TuxStyle
+
+[TuxStyle](https://github.com/ramosbiro/tuxstyle) dresses the whole system: menu, bar, windows and icons. When it is in use, TuxFiles follows its mode, at once. TuxFiles does not need it: it brings the same drawings and has a look of its own. TuxStyle can also be installed from the settings of TuxFiles.
+
+The drawings are only made in TuxStyle; `tools/icons.py` brings them here.
 
 ## Build
 

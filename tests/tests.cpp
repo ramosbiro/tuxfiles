@@ -1,4 +1,5 @@
 #include "folder.h"
+#include "style.h"
 #include "trash.h"
 #include "work.h"
 #include <QDir>
@@ -24,6 +25,7 @@ class Tests : public QObject
     QByteArray get(const QString &name) const { QFile f(p(name)); return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray("(none)"); }
     bool is(const QString &name) const { const QFileInfo f(p(name)); return f.exists() || f.isSymLink(); }
     static void done(Work &w) { QTRY_VERIFY_WITH_TIMEOUT(!w.busy(), 15000); QTest::qWait(30); }
+    void wear(QByteArray json) { put("tuxstyle/config.json", json.replace('\'', '"')); }
     QList<Trash::Item> mine() const  // an older Qt may use the trash at the top of the disk, that others use too
     {
         auto all = Trash::items();
@@ -165,6 +167,36 @@ private slots:
         QCOMPARE(w.rename(p("a"), "c"), QString()); QCOMPARE(get("c"), QByteArray("1")); QCOMPARE(get("b"), QByteArray("2"));
         w.undo(); done(w); QCOMPARE(get("a"), QByteArray("1"));
         const QString made = w.create(p(""), "New", false); QVERIFY(QFileInfo(made).isDir()); w.undo(); done(w); QVERIFY(!is("New"));
+    }
+    void look()
+    {
+        QSettings::setPath(QSettings::NativeFormat, QSettings::UserScope, p("conf"));
+        Q_INIT_RESOURCE(core);
+        put("tuxstyle/config.json", "{}"); qputenv("PATH", p("bin").toUtf8() + ":" + qgetenv("PATH"));
+        put("bin/tuxstyle", "#!/bin/sh"); QFile::setPermissions(p("bin/tuxstyle"), QFile::Permissions(0x7755));
+        Style s(p("tuxstyle/config.json"));
+        QVERIFY(s.installed()); QVERIFY(!s.worn()); QVERIFY(!s.follows());
+        QVERIFY(s.icon("folder").contains("#3daee9") || s.icon("folder").contains("<svg")); QVERIFY(s.icon("nothing-like-this").isEmpty());
+        QVERIFY(s.icon("nothing-like-this,application-pdf").contains("<svg"));
+        const int turn = s.property("turn").toInt();
+        wear("{'before': {'x': 1}, 'mode': {'name': 'Mine', 'folder': '#ff8a3d', 'base': 'dark', 'border': 'auto', 'curve': 4, 'icons_r': 20, 'accent': 'auto'}}");
+        QTRY_VERIFY(s.follows());  // seen by itself
+        QCOMPARE(s.mode(), QString("Mine")); QCOMPARE(s.look()["curve"].toInt(), 4); QVERIFY(s.property("turn").toInt() > turn);
+        QVERIFY(s.icon("folder").contains("#ff8a3d"));
+        s.setFollows(false);
+        QCOMPARE(s.look()["folder"].toString(), QString("#ff8a3d"));  // it starts from what was seen
+        s.change({{"folder", "#5ccf6b"}, {"curve", 900}, {"paper", "url(x)"}, {"other", 1}});
+        QCOMPARE(s.look()["curve"].toInt(), 28); QCOMPARE(s.look()["paper"].toString(), QString()); QVERIFY(!s.look().contains("other")); QVERIFY(!s.icon("folder").contains("#ff8a3d"));
+        // "worn" rules over the mode that is being edited, and with nothing worn there is nobody to follow
+        s.setFollows(true); wear("{'before': {'x': 1}, 'mode': {'folder': '#111111'}, 'worn': {'folder': '#222222'}}"); QTRY_COMPARE(s.look()["folder"].toString(), QString("#222222"));
+        wear("{'before': {}, 'mode': {'folder': '#111111'}, 'worn': {}}"); QTRY_VERIFY(!s.follows()); QCOMPARE(s.look()["folder"].toString(), QString("#5ccf6b"));
+        const QList<QVariantMap> looks{{}, {{"base", "light"}, {"icons_r", 0}}, {{"base", "colorful"}, {"border", ""}, {"icons_r", 200}}, {{"border", "#112233"}, {"icons_o", 50}, {"icons_r", 60}}, {{"tint", "#c05cff"}}};
+        for (const QVariantMap &look : looks) {  // every drawing, painted by this engine too
+            s.reset(); s.change(look);
+            const auto all = s.names(); QVERIFY(all.size() > 900);
+            for (const QString &one : all) QVERIFY2(s.icon(one).startsWith("<svg") && s.icon(one).endsWith("</svg>") && !s.icon(one).contains("NaN") && !s.icon(one).contains("undefined"), qPrintable(one));
+        }
+        s.change({{"icons", "system"}}); QVERIFY(s.icon("folder").isEmpty()); s.reset(); QCOMPARE(s.look(), Style::plain());
     }
     void folder()
     {

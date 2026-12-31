@@ -7,5 +7,6 @@ Image {
     width: side; height: side
     sourceSize: Qt.size(side * 2, side * 2)
     smooth: true; mipmap: true
-    source: name ? "image://glyph/" + name + "/" + ("" + ink).slice(-6) : ""
+    property color detail: ink === win.ink ? win.detail : ink
+    source: name ? "image://glyph/" + name + "/" + ("" + ink).slice(-6) + "/" + ("" + detail).slice(-6) : ""
 }

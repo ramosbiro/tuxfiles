@@ -1,13 +1,16 @@
 #include "app.h"
 #include "folder.h"
 #include "places.h"
+#include "style.h"
 #include "work.h"
 #include <QApplication>
 #include <QCommandLineParser>
 #include <QIcon>
+#include <QLoggingCategory>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QQuickStyle>
+#include <QQuickWindow>
 
 int main(int argc, char **argv)
 {
@@ -26,6 +29,10 @@ int main(int argc, char **argv)
     words.addPositionalArgument(QStringLiteral("folders"), QStringLiteral("The folders to open, each one in its tab. Also computer: and trash:."), QStringLiteral("[folders...]"));
     words.process(app);
 
+    QLoggingCategory::setFilterRules(QStringLiteral("qt.qml.usedbeforedeclared=false"));
+    Q_INIT_RESOURCE(core);
+    QQuickWindow::setDefaultAlphaBuffer(true);  // the window may be seen through
+    Style style;
     App own(words.positionalArguments());
     Work work;
     Places places;
@@ -35,6 +42,7 @@ int main(int argc, char **argv)
     engine.addImageProvider(QStringLiteral("glyph"), new Glyphs);
     engine.rootContext()->setContextProperty(QStringLiteral("app"), &own);
     engine.rootContext()->setContextProperty(QStringLiteral("work"), &work);
+    engine.rootContext()->setContextProperty(QStringLiteral("skin"), &style);
     engine.rootContext()->setContextProperty(QStringLiteral("places"), &places);
     engine.load(QUrl(QStringLiteral("qrc:/qml/Main.qml")));
     return engine.rootObjects().isEmpty() ? 1 : QApplication::exec();

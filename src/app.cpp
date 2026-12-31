@@ -1,4 +1,5 @@
 #include "app.h"
+#include "style.h"
 #include <QClipboard>
 #include <QDateTime>
 #include <QDesktopServices>
@@ -12,11 +13,14 @@
 #include <QLocale>
 #include <QMimeData>
 #include <QMimeDatabase>
+#include <QNetworkAccessManager>
+#include <QNetworkReply>
 #include <QPainter>
 #include <QProcess>
 #include <QStandardPaths>
 #include <QSvgRenderer>
 #include <QUrl>
+#include <QVersionNumber>
 #include <unistd.h>
 
 static QJsonObject json(const QString &path)
@@ -28,25 +32,57 @@ static QJsonObject json(const QString &path)
 App::App(const QStringList &start, QObject *parent) : QObject(parent), m_settings(QStringLiteral("tuxfiles"), QStringLiteral("tuxfiles"))
 {
     const QJsonObject all = json(QStringLiteral(":/texts.json"));
-    m_texts = all[QLatin1String("en")].toObject().toVariantMap();
-    const auto languages = QLocale::system().uiLanguages();
-    for (const QString &one : languages) {
-        const QString code = one.section(QLatin1Char('-'), 0, 0).section(QLatin1Char('_'), 0, 0);
-        if (all.contains(code)) {
-            m_texts.insert(all[code].toObject().toVariantMap());
-            break;
-        }
-    }
+    for (auto i = all.begin(); i != all.end(); ++i)
+        m_languages.insert(i.key(), i.value().toObject()[QLatin1String("language_name")].toString());
+    speak(m_settings.value(QStringLiteral("language")).toString());
     for (QString one : start) {
         if (one.startsWith(QLatin1String("file:")))
             one = QUrl(one).toLocalFile();
-        m_start.append(one == QLatin1String("trash:") || one == QLatin1String("computer:") ? one : QFileInfo(one).absoluteFilePath());
+        m_start.append(one == QLatin1String("trash:") || one == QLatin1String("computer:") || one == QLatin1String("settings:") ? one : QFileInfo(one).absoluteFilePath());
     }
     connect(QGuiApplication::clipboard(), &QClipboard::dataChanged, this, [this] {
         const QMimeData *m = QGuiApplication::clipboard()->mimeData();
         if (!m_cut.isEmpty() && (!m || !m->data(QStringLiteral("application/x-kde-cutselection")).startsWith('1')))
             m_cut.clear();
         emit clipboardChanged();
+    });
+}
+
+void App::speak(const QString &language)
+{
+    const QJsonObject all = json(QStringLiteral(":/texts.json"));
+    m_texts = all[QLatin1String("en")].toObject().toVariantMap();
+    QStringList wanted{language};
+    if (language.isEmpty())
+        wanted = QLocale::system().uiLanguages();
+    for (const QString &one : std::as_const(wanted)) {
+        const QString code = one.section(QLatin1Char('-'), 0, 0).section(QLatin1Char('_'), 0, 0);
+        if (all.contains(code)) {
+            m_texts.insert(all[code].toObject().toVariantMap());
+            break;
+        }
+    }
+    m_settings.setValue(QStringLiteral("language"), language);
+    emit textsChanged();
+}
+
+void App::web(const QString &address) const { QDesktopServices::openUrl(QUrl(address)); }
+
+void App::look()
+{
+    auto *net = new QNetworkAccessManager(this);
+    net->setTransferTimeout(20000);
+    QNetworkRequest ask(QUrl(QStringLiteral("https://api.github.com/repos/ramosbiro/tuxfiles/releases/latest")));
+    ask.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("tuxfiles"));
+    QNetworkReply *reply = net->get(ask);
+    connect(reply, &QNetworkReply::finished, this, [this, net, reply] {
+        const int code = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+        QString tag = QJsonDocument::fromJson(reply->read(1 << 20)).object()[QLatin1String("tag_name")].toString();
+        if (tag.startsWith(QLatin1Char('v')))
+            tag.remove(0, 1);
+        const bool newer = QVersionNumber::compare(QVersionNumber::fromString(tag), QVersionNumber::fromString(version())) > 0;
+        emit looked(newer ? tag : QString(), code == 200 || code == 404 ? QString() : reply->errorString());  // 404: nothing was released yet
+        net->deleteLater();
     });
 }
 
@@ -155,9 +191,20 @@ QVariant App::setting(const QString &key, const QVariant &plain) const
 }
 void App::keep(const QString &key, const QVariant &value) { m_settings.setValue(key, value); }
 
-QPixmap Icons::requestPixmap(const QString &id, QSize *size, const QSize &wanted)
+QPixmap Icons::requestPixmap(const QString &asked, QSize *size, const QSize &wanted)
 {
+    const QString id = asked.section(QLatin1Char('/'), 1);  // first comes the turn of the look
     const int side = wanted.width() > 0 ? wanted.width() : 64;
+    if (size)
+        *size = QSize(side, side);
+    const QByteArray ours = Style::self ? Style::self->icon(id) : QByteArray();
+    if (!ours.isEmpty()) {
+        QPixmap p(side, side);
+        p.fill(Qt::transparent);
+        QPainter painter(&p);
+        QSvgRenderer(ours).render(&painter, QRectF(0, 0, side, side));
+        return p;
+    }
     QIcon icon;
     const auto names = id.split(QLatin1Char(','));
     for (const QString &one : names)
