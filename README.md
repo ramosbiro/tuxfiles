@@ -54,6 +54,9 @@ TuxFiles is in development and has no release yet; it is built from source.
 
 The decisions, numbers and limits are in [TECHNOLOGY.md](TECHNOLOGY.md) (*em português: [TECNOLOGIA.md](TECNOLOGIA.md)*).
 
+## Support
+This project is made by one person, in free time, and it is free, with no ads and no accounts. If it was useful to you, your support, of any amount, helps the work to go on. **[Support](https://ramosbiro.github.io/apoio/?lang=en)** (Pix, for Brazilian banks). A star or a report also helps.
+
 ## Licences
 
 GPL-3.0-or-later. The line icons are from [Tabler](https://tabler.io/icons), under the MIT licence (`data/LICENSE-tabler`).
