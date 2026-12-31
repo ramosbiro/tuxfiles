@@ -221,7 +221,7 @@ FocusScope {
             id: title
             y: 10; width: parent.width; height: 38
             Glyph { id: tg; x: 4; anchors.verticalCenter: parent.verticalCenter; side: 24; name: me.tabs[me.at][1] }
-            Label { x: 40; anchors.verticalCenter: parent.verticalCenter; width: acts.x - x - 6; elide: Text.ElideRight; text: win.t("s_" + me.tab); color: win.ink; font.pixelSize: win.px(19); font.weight: Font.DemiBold }
+            Label { x: 40; anchors.verticalCenter: parent.verticalCenter; width: acts.x - x - 6; elide: Text.ElideRight; horizontalAlignment: Text.AlignLeft; text: win.t("s_" + me.tab); color: win.ink; font.pixelSize: win.px(19); font.weight: Font.DemiBold }
             Row { id: acts; anchors { right: parent.right; verticalCenter: parent.verticalCenter } spacing: 2
                 Tool { glyph: "arrow-back-up"; hint: win.t("undo"); enabled: skin.canUndo; onClicked: skin.undo() }
                 Tool { glyph: "arrow-forward-up"; hint: win.t("redo"); enabled: skin.canRedo; onClicked: skin.redo() }

@@ -22,12 +22,12 @@ Flickable {
             Column {
                 anchors { left: g.right; leftMargin: 16; right: parent.right; rightMargin: c.leaves ? 44 : 10; verticalCenter: parent.verticalCenter }
                 spacing: 7
-                Label { width: parent.width; text: c.text; elide: Text.ElideRight; color: win.ink; font.weight: Font.Medium }
+                Label { width: parent.width; horizontalAlignment: Text.AlignLeft; text: c.text; elide: Text.ElideRight; color: win.ink; font.weight: Font.Medium }
                 Rectangle {
                     visible: c.used >= 0; width: parent.width; height: 6; radius: 3; color: win.soft
                     Rectangle { width: Math.max(6, parent.width * Math.min(1, c.used)); height: 6; radius: 3; color: c.used >= 0.9 ? win.red : win.accent }
                 }
-                Label { visible: c.note; width: parent.width; text: c.note; elide: Text.ElideRight; color: win.dim; font.pixelSize: win.px(12) }
+                Label { visible: c.note; width: parent.width; horizontalAlignment: Text.AlignLeft; text: c.note; elide: Text.ElideRight; color: win.dim; font.pixelSize: win.px(12) }
             }
         }
         Tool { visible: c.leaves; anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter } glyph: "player-eject"; hint: win.t("eject"); onClicked: c.leave() }

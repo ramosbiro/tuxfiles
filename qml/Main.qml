@@ -265,7 +265,7 @@ ApplicationWindow {
                         background: Rectangle { radius: win.r(12); color: tab.on ? win.soft : tab.hovered ? win.over : "transparent"; border.color: win.line; border.width: tab.on ? 1 : 0 }
                         contentItem: Item {
                             Glyph { x: 6; anchors.verticalCenter: parent.verticalCenter; side: 16; name: tab.its ? (tab.its.computer ? "device-desktop" : tab.its.bin ? "trash" : tab.its.path === app.home ? "home" : "folder") : "" }
-                            Label { anchors { left: parent.left; leftMargin: 30; right: parent.right; rightMargin: 28; verticalCenter: parent.verticalCenter } text: tab.text; elide: Text.ElideRight; color: tab.on ? win.ink : win.dim }
+                            Label { anchors { left: parent.left; leftMargin: 30; right: parent.right; rightMargin: 28; verticalCenter: parent.verticalCenter } horizontalAlignment: Text.AlignLeft; text: tab.text; elide: Text.ElideRight; color: tab.on ? win.ink : win.dim }
                         }
                         Tool { anchors { right: parent.right; rightMargin: 4; verticalCenter: parent.verticalCenter } visible: tab.on || tab.hovered; implicitHeight: 28; implicitWidth: 28; glyph: "x"; hint: win.t("close_tab"); onClicked: win.closeTab(tab.index) }
                         TapHandler { acceptedButtons: Qt.MiddleButton; onTapped: win.closeTab(tab.index) }
@@ -450,7 +450,7 @@ ApplicationWindow {
                             required property var modelData
                             width: facts.width; spacing: 2
                             Label { text: parent.modelData[0]; color: win.dim; font.pixelSize: win.px(12) }
-                            Label { width: parent.width; wrapMode: Text.WrapAtWordBoundaryOrAnywhere; text: parent.modelData[1] === undefined ? "" : parent.modelData[1]; color: win.ink; textFormat: Text.PlainText }
+                            Label { width: parent.width; wrapMode: Text.WrapAtWordBoundaryOrAnywhere; horizontalAlignment: Text.AlignLeft; text: parent.modelData[1] === undefined ? "" : parent.modelData[1]; color: win.ink; textFormat: Text.PlainText }
                         }
                     }
                 }
