@@ -189,6 +189,18 @@ ApplicationWindow {
         }
     }
     function ask(what) { sheet.show(what) }
+    function support() { app.web("https://ramosbiro.github.io/apoio/") }
+    /** Asked once, after two weeks of use, and never over another question. */
+    Timer {
+        interval: 4000; running: true
+        onTriggered: {
+            const now = Date.now() / 1000, since = app.setting("since", 0)
+            if (!since) return app.keep("since", Math.floor(now))
+            if (app.setting("invited", false) || now - since < 15 * 86400 || sheet.visible || work.busy) return
+            app.keep("invited", true)
+            sheet.show({title: win.t("support_ask"), body: win.t("support_note"), picture: "qrc:/heart.svg", answers: [{text: win.t("support_yes"), main: true, act: () => win.support()}, {text: win.t("support_no"), first: true}]})
+        }
+    }
     function getTuxStyle() { sheet.show({title: t("get_title"), body: t("get_note"), answers: [{text: t("get"), main: true, act: () => skin.install()}, {text: t("cancel")}]}) }
     Connections {
         target: places
@@ -362,6 +374,7 @@ ApplicationWindow {
             Tool { glyph: "layout-list"; hint: win.t("lines"); lit: win.lines; visible: win.has("view"); enabled: win.page && !win.page.screen; onClicked: win.lines = true }
             Tool { glyph: "layout-columns"; hint: win.t("split") + "  (F3)"; lit: win.other !== null; visible: win.has("split"); onClicked: win.split() }
             Tool { glyph: "info-circle"; text: win.t("details"); small: ribbon.tight; lit: win.showDetails && !win.showSettings; visible: win.has("details") && win.width > 860; enabled: win.page && !win.page.screen; onClicked: { win.showDetails = win.showSettings || !win.showDetails; win.showSettings = false } }
+            Tool { hint: win.t("support"); implicitWidth: 38; onClicked: win.support(); contentItem: Item { Image { anchors.centerIn: parent; width: 20; height: 20; sourceSize: Qt.size(40, 40); source: "qrc:/heart.svg" } } }
             Tool { glyph: "settings"; hint: win.t("settings") + "  (Ctrl+,)"; lit: win.showSettings; onClicked: win.settings() }
         }
         Rectangle { Layout.fillWidth: true; Layout.preferredHeight: win.rim; color: win.line }

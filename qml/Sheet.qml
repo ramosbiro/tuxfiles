@@ -7,10 +7,11 @@ Popup {
     property string title
     property string body
     property string tick                 // a box to mark, when there is one
-    property var answers: []             // [{text, main, danger, act}]
+    property string picture              // a drawing above the title
+    property var answers: []             // [{text, main, danger, first, act}]; first: the one the keyboard starts on, when it is not the main one
     property var closing: null           // when it is closed without an answer
     function show(what) {
-        title = what.title; body = what.body || ""; tick = what.tick || ""; answers = what.answers; closing = what.closing || null
+        title = what.title; body = what.body || ""; tick = what.tick || ""; picture = what.picture || ""; answers = what.answers; closing = what.closing || null
         box.checked = false; open()
     }
     parent: Overlay.overlay; anchors.centerIn: parent
@@ -21,6 +22,7 @@ Popup {
     onClosed: { const c = closing; closing = null; if (c) c() }
     contentItem: Column {
         spacing: 14
+        Image { visible: me.picture; width: 40; height: 40; sourceSize: Qt.size(80, 80); source: me.picture }
         Label { width: parent.width; text: me.title; color: win.ink; font.pixelSize: win.px(17); font.weight: Font.DemiBold; wrapMode: Text.Wrap }
         Label { width: parent.width; text: me.body; visible: text; color: win.dim; wrapMode: Text.Wrap; lineHeight: 1.25; textFormat: Text.PlainText; maximumLineCount: 14; elide: Text.ElideRight }
         CheckBox {
@@ -36,7 +38,7 @@ Popup {
                 AbstractButton {
                     id: one
                     required property var modelData
-                    text: modelData.text; hoverEnabled: true; focus: !!modelData.main
+                    text: modelData.text; hoverEnabled: true; focus: me.answers.some(a => a.first) ? !!modelData.first : !!modelData.main
                     implicitWidth: words.implicitWidth + 32; implicitHeight: 38
                     background: Rectangle { radius: win.r(12); color: one.modelData.main ? (one.modelData.danger ? win.red : win.accent) : one.hovered ? win.over : "transparent"; border.color: one.activeFocus ? win.ink : win.line; border.width: one.modelData.main && !one.activeFocus ? 0 : 1; opacity: one.hovered && one.modelData.main ? 0.88 : 1 }
                     contentItem: Label { id: words; text: one.text; color: one.modelData.main ? (one.modelData.danger ? "#ffffff" : win.overAccent) : win.ink; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }

@@ -154,6 +154,26 @@ FocusScope {
             Label { width: parent.width; text: win.t("about_note"); color: win.ink; wrapMode: Text.Wrap; lineHeight: 1.2 }
         }
         Card {
+            border.color: win.mix(win.card, "#ff4a3d", 0.4)
+            gradient: Gradient { orientation: Gradient.Horizontal; GradientStop { position: 0; color: win.mix(win.card, "#ff4a3d", 0.2) } GradientStop { position: 0.75; color: win.card } }
+            Item {
+                width: parent.width; height: Math.max(38, words.height)
+                Image { id: heart; anchors.verticalCenter: parent.verticalCenter; width: 28; height: 28; sourceSize: Qt.size(56, 56); source: "qrc:/heart.svg" }
+                Column {
+                    id: words
+                    anchors { left: heart.right; leftMargin: 12; right: give.left; rightMargin: 12; verticalCenter: parent.verticalCenter } spacing: 2
+                    Label { width: parent.width; text: win.t("support"); color: win.ink; font.pixelSize: win.px(15); font.weight: Font.DemiBold; wrapMode: Text.Wrap }
+                    Label { width: parent.width; text: win.t("support_note"); color: win.dim; font.pixelSize: win.px(12); wrapMode: Text.Wrap }
+                }
+                Press {
+                    id: give
+                    anchors { right: parent.right; verticalCenter: parent.verticalCenter } text: win.t("support_yes"); implicitWidth: said.implicitWidth + 32; onClicked: win.support()
+                    background: Rectangle { radius: win.r(11); color: "#ff4a3d"; opacity: give.hovered ? 0.88 : 1; border.width: give.activeFocus ? 1 : 0; border.color: win.ink }
+                    contentItem: Label { id: said; text: give.text; color: "#240503"; font.weight: Font.DemiBold; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+                }
+            }
+        }
+        Card {
             title: win.t("updates"); note: me.found
             Press { main: true; glyph: "refresh"; text: me.looking ? win.t("looking") : win.t("look_update"); enabled: !me.looking; onClicked: { me.looking = true; me.found = ""; app.look() } }
         }
