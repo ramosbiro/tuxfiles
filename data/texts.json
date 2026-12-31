@@ -322,7 +322,8 @@
   "partitions": "Partitions",
   "partition_n": "Partition %1",
   "boot": "Boot",
-  "part_closed": "This partition is reserved for the system."
+  "part_closed": "Only root can open this partition. Do you want to access it?",
+  "access": "Access"
  },
  "pt": {
   "ok": "OK",
@@ -647,7 +648,8 @@
   "partitions": "Partições",
   "partition_n": "Partição %1",
   "boot": "Inicialização",
-  "part_closed": "Esta partição é reservada ao sistema."
+  "part_closed": "Esta partição só pode ser acessada como root. Deseja acessar?",
+  "access": "Acessar"
  },
  "es": {
   "ok": "Aceptar",
@@ -972,7 +974,8 @@
   "partitions": "Particiones",
   "partition_n": "Partición %1",
   "boot": "Arranque",
-  "part_closed": "Esta partición está reservada para el sistema."
+  "part_closed": "Solo root puede acceder a esta partición. ¿Desea acceder?",
+  "access": "Acceder"
  },
  "fr": {
   "ok": "OK",
@@ -1297,7 +1300,8 @@
   "partitions": "Partitions",
   "partition_n": "Partition %1",
   "boot": "Démarrage",
-  "part_closed": "Cette partition est réservée au système."
+  "part_closed": "Seul root peut accéder à cette partition. Voulez-vous y accéder ?",
+  "access": "Accéder"
  },
  "it": {
   "ok": "OK",
@@ -1622,7 +1626,8 @@
   "partitions": "Partizioni",
   "partition_n": "Partizione %1",
   "boot": "Avvio",
-  "part_closed": "Questa partizione è riservata al sistema."
+  "part_closed": "Solo root può accedere a questa partizione. Vuoi accedere?",
+  "access": "Accedi"
  },
  "de": {
   "ok": "OK",
@@ -1947,7 +1952,8 @@
   "partitions": "Partitionen",
   "partition_n": "Partition %1",
   "boot": "Start",
-  "part_closed": "Diese Partition ist für das System reserviert."
+  "part_closed": "Nur root kann auf diese Partition zugreifen. Möchten Sie darauf zugreifen?",
+  "access": "Zugreifen"
  },
  "nl": {
   "ok": "OK",
@@ -2272,7 +2278,8 @@
   "partitions": "Partities",
   "partition_n": "Partitie %1",
   "boot": "Opstarten",
-  "part_closed": "Deze partitie is gereserveerd voor het systeem."
+  "part_closed": "Alleen root heeft toegang tot deze partitie. Wilt u deze openen?",
+  "access": "Openen"
  },
  "pl": {
   "ok": "OK",
@@ -2597,7 +2604,8 @@
   "partitions": "Partycje",
   "partition_n": "Partycja %1",
   "boot": "Rozruch",
-  "part_closed": "Ta partycja jest zarezerwowana dla systemu."
+  "part_closed": "Dostęp do tej partycji ma tylko root. Czy chcesz ją otworzyć?",
+  "access": "Otwórz"
  },
  "ru": {
   "ok": "ОК",
@@ -2922,7 +2930,8 @@
   "partitions": "Разделы",
   "partition_n": "Раздел %1",
   "boot": "Загрузка",
-  "part_closed": "Этот раздел зарезервирован для системы."
+  "part_closed": "Доступ к этому разделу есть только у root. Открыть его?",
+  "access": "Открыть"
  },
  "uk": {
   "ok": "OK",
@@ -3247,7 +3256,8 @@
   "partitions": "Розділи",
   "partition_n": "Розділ %1",
   "boot": "Завантаження",
-  "part_closed": "Цей розділ зарезервовано для системи."
+  "part_closed": "Доступ до цього розділу має лише root. Відкрити його?",
+  "access": "Відкрити"
  },
  "tr": {
   "ok": "Tamam",
@@ -3572,7 +3582,8 @@
   "partitions": "Bölümler",
   "partition_n": "Bölüm %1",
   "boot": "Önyükleme",
-  "part_closed": "Bu bölüm sisteme ayrılmıştır."
+  "part_closed": "Bu bölüme yalnızca root erişebilir. Erişmek istiyor musunuz?",
+  "access": "Eriş"
  },
  "id": {
   "ok": "OK",
@@ -3897,7 +3908,8 @@
   "partitions": "Partisi",
   "partition_n": "Partisi %1",
   "boot": "Boot",
-  "part_closed": "Partisi ini dicadangkan untuk sistem."
+  "part_closed": "Hanya root yang dapat mengakses partisi ini. Ingin mengaksesnya?",
+  "access": "Akses"
  },
  "vi": {
   "ok": "OK",
@@ -4222,7 +4234,8 @@
   "partitions": "Phân vùng",
   "partition_n": "Phân vùng %1",
   "boot": "Khởi động",
-  "part_closed": "Phân vùng này dành riêng cho hệ thống."
+  "part_closed": "Chỉ root mới truy cập được phân vùng này. Bạn có muốn truy cập không?",
+  "access": "Truy cập"
  },
  "ar": {
   "ok": "موافق",
@@ -4547,7 +4560,8 @@
   "partitions": "الأقسام",
   "partition_n": "القسم %1",
   "boot": "الإقلاع",
-  "part_closed": "هذا القسم محجوز للنظام."
+  "part_closed": "لا يمكن الوصول إلى هذا القسم إلا بحساب root. هل تريد الوصول إليه؟",
+  "access": "وصول"
  },
  "hi": {
   "ok": "ठीक है",
@@ -4872,7 +4886,8 @@
   "partitions": "विभाजन",
   "partition_n": "विभाजन %1",
   "boot": "बूट",
-  "part_closed": "यह विभाजन सिस्टम के लिए आरक्षित है।"
+  "part_closed": "इस विभाजन को केवल root खोल सकता है। क्या आप इसे खोलना चाहते हैं?",
+  "access": "खोलें"
  },
  "ja": {
   "ok": "OK",
@@ -5197,7 +5212,8 @@
   "partitions": "パーティション",
   "partition_n": "パーティション %1",
   "boot": "ブート",
-  "part_closed": "このパーティションはシステム用に予約されています。"
+  "part_closed": "このパーティションには root のみアクセスできます。アクセスしますか？",
+  "access": "アクセス"
  },
  "ko": {
   "ok": "확인",
@@ -5522,7 +5538,8 @@
   "partitions": "파티션",
   "partition_n": "파티션 %1",
   "boot": "부팅",
-  "part_closed": "이 파티션은 시스템용으로 예약되어 있습니다."
+  "part_closed": "이 파티션은 root만 접근할 수 있습니다. 접근하시겠습니까?",
+  "access": "접근"
  },
  "zh": {
   "ok": "确定",
@@ -5847,6 +5864,7 @@
   "partitions": "分区",
   "partition_n": "分区 %1",
   "boot": "启动",
-  "part_closed": "此分区为系统保留。"
+  "part_closed": "只有 root 才能访问此分区。要访问吗？",
+  "access": "访问"
  }
 }

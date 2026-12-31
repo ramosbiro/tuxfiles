@@ -158,7 +158,11 @@ ApplicationWindow {
     // what is done
     function go(path) { page.go(path) }
     function up() { const to = page.path === "computer:" ? "" : page.screen || page.bin ? "computer:" : partAt(page.path) ? above(partAt(page.path)) : page.path === "/" ? "computer:" : app.parentOf(page.path); page.go(to) }
-    function enter(disk) { if (disk.closed) sorry(partName(disk), t("part_closed")); else if (disk.path) page.go(disk.path); else places.mount(disk.id) }
+    function enter(disk) { if (disk.closed) asRoot(disk.id); else if (disk.path) page.go(disk.path); else places.mount(disk.id) }
+    function asRoot(id) {
+        const p = places.list.find(x => x.id === id)
+        sheet.show({title: p ? partName(p) : t("disk"), body: t("part_closed"), answers: [{text: t("access"), main: true, act: () => places.unlock(id)}, {text: t("cancel")}]})
+    }
     function chosen_() { return folder && !page.screen ? folder.paths() : [] }
     function copy(cut) { const p = chosen_(); if (p.length && !(page.bin && cut)) app.put(p, cut) }
     function paste() { if (!inFolder) return; const it = app.take(); if (!it.paths || !it.paths.length) return; if (it.cut) work.move(it.paths, page.path); else work.copy(it.paths, page.path) }
@@ -212,6 +216,7 @@ ApplicationWindow {
     Connections {
         target: places
         function onMounted(id, path) { page.go(path) }
+        function onLocked(id) { win.asRoot(id) }
         function onFailed(w) { sorry(t("disk_failed"), w) }
         function onUnmounted(id) { toast.say(t("can_remove")) }
     }
