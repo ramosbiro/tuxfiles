@@ -16,7 +16,7 @@ A file manager of its own, the same on every Linux: Debian, Ubuntu, Fedora, Arch
 - **Split view** with F3, two folders side by side.
 - **Search** in the folders inside, by name and inside the files.
 - **Open with** any program, once or always.
-- **Folders of other computers**, by SMB and SFTP. The password is sent once, never tried again by itself, and never kept.
+- **Folders of other computers**, by SMB and SFTP. A refused password is never tried again by itself, and no password is kept.
 - **Undo** for copying, moving, renaming, creating and sending to the trash.
 - **Trash**, the same one the other programs use, with restore.
 - Mouse, keyboard and touch.
@@ -43,6 +43,16 @@ Nothing here is required; each one adds a part:
     ninja -C build
     ./build/tests
     ./build/tuxfiles
+
+## How it is made
+
+TuxFiles is in development and has no release yet; it is built from source.
+
+- **Stack:** C++20 and Qt 6 (QML), Linux system calls for the files, UDisks2 for the disks, GVfs or KIO FUSE for other computers.
+- **Central idea:** a core library apart from the interface. Copies are made under a temporary name and renamed at the end, and the original goes only when the new one is on the disk.
+- **Tests:** 17 test functions with real files, in a folder made for them.
+
+The decisions, numbers and limits are in [TECHNOLOGY.md](TECHNOLOGY.md) (*em português: [TECNOLOGIA.md](TECNOLOGIA.md)*).
 
 ## Licences
 
