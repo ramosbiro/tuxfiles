@@ -182,7 +182,7 @@ FocusScope {
             Press { width: parent.width; glyph: "bug"; text: win.t("report"); onClicked: app.web("https://github.com/ramosbiro/tuxfiles/issues/new") }
         }
         Card { Repeater { model: [["made_by", "Leandro Ramos"], ["licence", "GPL-3.0-or-later"], ["drawn_by", win.t("drawn_note")], ["built_with", "Qt " + app.qt]]; Column { required property var modelData; width: parent.width; spacing: 1; Label { text: win.t(parent.modelData[0]); color: win.dim; font.pixelSize: win.px(12) } Label { width: parent.width; wrapMode: Text.Wrap; text: parent.modelData[1]; color: win.ink } } } }
-        Card { title: win.t("family"); Flow { width: parent.width; spacing: 8; Repeater { model: ["TuxKeys", "TuxStyle", "TuxVolt", "TuxGrip", "TuxGrid"]; Press { required property string modelData; text: modelData; implicitHeight: 36; onClicked: app.web("https://ramosbiro.github.io/" + modelData.toLowerCase() + "/") } } } }
+        Card { title: win.t("family"); Flow { width: parent.width; spacing: 8; Repeater { model: ["TuxKeys", "TuxStyle", "TuxVolt", "TuxJoy", "TuxGrid"]; Press { required property string modelData; text: modelData; implicitHeight: 36; onClicked: app.web("https://ramosbiro.github.io/" + modelData.toLowerCase() + "/") } } } }
     } }
     Component { id: pTuxStyle; Pile {
         Card {
