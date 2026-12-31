@@ -234,8 +234,10 @@ ApplicationWindow {
     TapHandler { acceptedButtons: Qt.ForwardButton; onTapped: win.page.goForth() }
 
     component Panel: Menu {
+        id: pan
+        width: { let w = 240; for (let i = 0; i < count; i++) w = Math.max(w, itemAt(i)?.need ?? 0); return Math.ceil(w) }
         topPadding: 6; bottomPadding: 6
-        background: Rectangle { implicitWidth: 260; radius: win.r(16); color: win.panel; border.width: win.rim; border.color: win.line }
+        background: Rectangle { implicitWidth: 240; radius: win.r(16); color: win.panel; border.width: win.rim; border.color: win.line }
         delegate: Component { Choice {} }
     }
     component Split: MenuSeparator { height: visible ? implicitHeight : 0; padding: 5; leftPadding: 14; rightPadding: 14; contentItem: Rectangle { implicitHeight: 1; color: win.line } }
@@ -518,6 +520,7 @@ ApplicationWindow {
         Choice { glyph: "clipboard"; text: win.t("copy_place"); onTriggered: win.copyPlace() }
         Choice { glyph: "info-circle"; text: win.t("details"); keys: "Alt+Enter"; onTriggered: win.showDetails = true }
         Split {}
+        Choice { glyph: "trash"; text: win.t("to_trash"); keys: "Del"; onTriggered: win.toTrash() }
         Choice { glyph: "trash-x"; text: win.t("erase_forever"); keys: "Shift+Del"; danger: true; onTriggered: win.erase() }
     }
     Panel {
