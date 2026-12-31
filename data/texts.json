@@ -985,7 +985,12 @@
   "partition_n": "Partición %1",
   "boot": "Arranque",
   "part_closed": "Solo root puede acceder a esta partición. ¿Desea acceder?",
-  "access": "Acceder"
+  "access": "Acceder",
+  "support": "Apoyar este proyecto",
+  "support_note": "Gratuito y sin anuncios, hecho por una persona en su tiempo libre.",
+  "support_ask": "¿Te ha sido útil?",
+  "support_yes": "Apoyar",
+  "support_no": "No, gracias"
  },
  "fr": {
   "ok": "OK",
@@ -1311,7 +1316,12 @@
   "partition_n": "Partition %1",
   "boot": "Démarrage",
   "part_closed": "Seul root peut accéder à cette partition. Voulez-vous y accéder ?",
-  "access": "Accéder"
+  "access": "Accéder",
+  "support": "Soutenir ce projet",
+  "support_note": "Gratuit et sans publicité, créé par une seule personne sur son temps libre.",
+  "support_ask": "Vous a-t-il été utile ?",
+  "support_yes": "Soutenir",
+  "support_no": "Non, merci"
  },
  "it": {
   "ok": "OK",
@@ -1637,7 +1647,12 @@
   "partition_n": "Partizione %1",
   "boot": "Avvio",
   "part_closed": "Solo root può accedere a questa partizione. Vuoi accedere?",
-  "access": "Accedi"
+  "access": "Accedi",
+  "support": "Sostieni questo progetto",
+  "support_note": "Gratuito e senza pubblicità, realizzato da una persona nel tempo libero.",
+  "support_ask": "Ti è stato utile?",
+  "support_yes": "Sostieni",
+  "support_no": "No, grazie"
  },
  "de": {
   "ok": "OK",
@@ -1963,7 +1978,12 @@
   "partition_n": "Partition %1",
   "boot": "Start",
   "part_closed": "Nur root kann auf diese Partition zugreifen. Möchten Sie darauf zugreifen?",
-  "access": "Zugreifen"
+  "access": "Zugreifen",
+  "support": "Dieses Projekt unterstützen",
+  "support_note": "Kostenlos und ohne Werbung, von einer Person in der Freizeit entwickelt.",
+  "support_ask": "War es nützlich?",
+  "support_yes": "Unterstützen",
+  "support_no": "Nein, danke"
  },
  "nl": {
   "ok": "OK",
@@ -2289,7 +2309,12 @@
   "partition_n": "Partitie %1",
   "boot": "Opstarten",
   "part_closed": "Alleen root heeft toegang tot deze partitie. Wilt u deze openen?",
-  "access": "Openen"
+  "access": "Openen",
+  "support": "Dit project steunen",
+  "support_note": "Gratis en zonder advertenties, door één persoon in de vrije tijd gemaakt.",
+  "support_ask": "Was het nuttig?",
+  "support_yes": "Steunen",
+  "support_no": "Nee, bedankt"
  },
  "pl": {
   "ok": "OK",
@@ -2615,7 +2640,12 @@
   "partition_n": "Partycja %1",
   "boot": "Rozruch",
   "part_closed": "Dostęp do tej partycji ma tylko root. Czy chcesz ją otworzyć?",
-  "access": "Otwórz"
+  "access": "Otwórz",
+  "support": "Wesprzyj ten projekt",
+  "support_note": "Bezpłatny i bez reklam, tworzony przez jedną osobę w wolnym czasie.",
+  "support_ask": "Czy program się przydał?",
+  "support_yes": "Wesprzyj",
+  "support_no": "Nie, dziękuję"
  },
  "ru": {
   "ok": "ОК",
@@ -2941,7 +2971,12 @@
   "partition_n": "Раздел %1",
   "boot": "Загрузка",
   "part_closed": "Доступ к этому разделу есть только у root. Открыть его?",
-  "access": "Открыть"
+  "access": "Открыть",
+  "support": "Поддержать проект",
+  "support_note": "Бесплатно и без рекламы, создаётся одним человеком в свободное время.",
+  "support_ask": "Программа оказалась полезной?",
+  "support_yes": "Поддержать",
+  "support_no": "Нет, спасибо"
  },
  "uk": {
   "ok": "OK",
@@ -3267,7 +3302,12 @@
   "partition_n": "Розділ %1",
   "boot": "Завантаження",
   "part_closed": "Доступ до цього розділу має лише root. Відкрити його?",
-  "access": "Відкрити"
+  "access": "Відкрити",
+  "support": "Підтримати проєкт",
+  "support_note": "Безкоштовно й без реклами, створює одна людина у вільний час.",
+  "support_ask": "Програма стала в пригоді?",
+  "support_yes": "Підтримати",
+  "support_no": "Ні, дякую"
  },
  "tr": {
   "ok": "Tamam",
@@ -3593,7 +3633,12 @@
   "partition_n": "Bölüm %1",
   "boot": "Önyükleme",
   "part_closed": "Bu bölüme yalnızca root erişebilir. Erişmek istiyor musunuz?",
-  "access": "Eriş"
+  "access": "Eriş",
+  "support": "Bu projeyi destekle",
+  "support_note": "Ücretsiz ve reklamsız; tek bir kişi tarafından boş zamanlarında yapılıyor.",
+  "support_ask": "İşinize yaradı mı?",
+  "support_yes": "Destekle",
+  "support_no": "Hayır, teşekkürler"
  },
  "id": {
   "ok": "OK",
@@ -3919,7 +3964,12 @@
   "partition_n": "Partisi %1",
   "boot": "Boot",
   "part_closed": "Hanya root yang dapat mengakses partisi ini. Ingin mengaksesnya?",
-  "access": "Akses"
+  "access": "Akses",
+  "support": "Dukung proyek ini",
+  "support_note": "Gratis dan tanpa iklan, dibuat oleh satu orang di waktu luangnya.",
+  "support_ask": "Apakah bermanfaat bagi Anda?",
+  "support_yes": "Dukung",
+  "support_no": "Tidak, terima kasih"
  },
  "vi": {
   "ok": "OK",
@@ -4245,7 +4295,12 @@
   "partition_n": "Phân vùng %1",
   "boot": "Khởi động",
   "part_closed": "Chỉ root mới truy cập được phân vùng này. Bạn có muốn truy cập không?",
-  "access": "Truy cập"
+  "access": "Truy cập",
+  "support": "Ủng hộ dự án này",
+  "support_note": "Miễn phí và không có quảng cáo, do một người làm trong thời gian rảnh.",
+  "support_ask": "Phần mềm có hữu ích với bạn không?",
+  "support_yes": "Ủng hộ",
+  "support_no": "Không, cảm ơn"
  },
  "ar": {
   "ok": "موافق",
@@ -4571,7 +4626,12 @@
   "partition_n": "القسم %1",
   "boot": "الإقلاع",
   "part_closed": "لا يمكن الوصول إلى هذا القسم إلا بحساب root. هل تريد الوصول إليه؟",
-  "access": "وصول"
+  "access": "وصول",
+  "support": "ادعم هذا المشروع",
+  "support_note": "مجاني وبلا إعلانات، يطوّره شخص واحد في وقت فراغه.",
+  "support_ask": "هل كان مفيدًا لك؟",
+  "support_yes": "ادعم",
+  "support_no": "لا، شكرًا"
  },
  "hi": {
   "ok": "ठीक है",
@@ -4897,7 +4957,12 @@
   "partition_n": "विभाजन %1",
   "boot": "बूट",
   "part_closed": "इस विभाजन को केवल root खोल सकता है। क्या आप इसे खोलना चाहते हैं?",
-  "access": "खोलें"
+  "access": "खोलें",
+  "support": "इस प्रोजेक्ट को सहयोग दें",
+  "support_note": "मुफ़्त और बिना विज्ञापन, एक व्यक्ति ने अपने खाली समय में बनाया है।",
+  "support_ask": "क्या यह आपके काम आया?",
+  "support_yes": "सहयोग दें",
+  "support_no": "नहीं, धन्यवाद"
  },
  "ja": {
   "ok": "OK",
@@ -5223,7 +5288,12 @@
   "partition_n": "パーティション %1",
   "boot": "ブート",
   "part_closed": "このパーティションには root のみアクセスできます。アクセスしますか？",
-  "access": "アクセス"
+  "access": "アクセス",
+  "support": "このプロジェクトを支援",
+  "support_note": "無料・広告なし。一人が空き時間に開発しています。",
+  "support_ask": "お役に立ちましたか？",
+  "support_yes": "支援する",
+  "support_no": "いいえ、結構です"
  },
  "ko": {
   "ok": "확인",
@@ -5549,7 +5619,12 @@
   "partition_n": "파티션 %1",
   "boot": "부팅",
   "part_closed": "이 파티션은 root만 접근할 수 있습니다. 접근하시겠습니까?",
-  "access": "접근"
+  "access": "접근",
+  "support": "이 프로젝트 후원하기",
+  "support_note": "무료이며 광고가 없습니다. 한 사람이 여가 시간에 만들고 있습니다.",
+  "support_ask": "도움이 되었나요?",
+  "support_yes": "후원하기",
+  "support_no": "아니요, 괜찮습니다"
  },
  "zh": {
   "ok": "确定",
@@ -5875,6 +5950,11 @@
   "partition_n": "分区 %1",
   "boot": "启动",
   "part_closed": "只有 root 才能访问此分区。要访问吗？",
-  "access": "访问"
+  "access": "访问",
+  "support": "支持此项目",
+  "support_note": "免费且无广告，由一个人利用业余时间开发。",
+  "support_ask": "它对你有帮助吗？",
+  "support_yes": "支持",
+  "support_no": "不用了，谢谢"
  }
 }

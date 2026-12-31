@@ -1,0 +1,32 @@
+name: CI
+on:
+  push: {branches: [main], tags: ["v*"]}
+  pull_request:
+permissions: {contents: read}
+jobs:
+  fedora:
+    runs-on: ubuntu-latest
+    container: registry.fedoraproject.org/fedora:45
+    steps:
+      - run: dnf -y install git cmake ninja-build gcc-c++ rpm-build qt6-qtbase-devel qt6-qtdeclarative-devel qt6-qtsvg-devel dbus-daemon
+      - uses: actions/checkout@v4
+      - run: cmake -S . -B build -G Ninja -DCMAKE_INSTALL_PREFIX=/usr && ninja -C build
+      - run: QT_QPA_PLATFORM=offscreen dbus-run-session ./build/tests
+      - run: bash tools/pack.sh
+      - uses: actions/upload-artifact@v4
+        with: {name: fedora, path: dist}
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: fedora
+    runs-on: ubuntu-latest
+    permissions: {contents: write}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {name: fedora, path: dist}
+      - name: Release
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          awk -v v="## $version " 'index($0, v) == 1 {on = 1; next} /^## / {on = 0} on' CHANGELOG.md > notes.md
+          gh release create "$GITHUB_REF_NAME" dist/* --prerelease --title "TuxFiles $version (beta)" --notes-file notes.md
