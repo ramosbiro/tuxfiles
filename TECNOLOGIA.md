@@ -2,7 +2,7 @@
 
 [In English](TECHNOLOGY.md) · [README](README.md)
 
-> **Em desenvolvimento.** Ainda não há release nem pacote. Este documento descreve o ramo `main`, versão 0.3.1, que é compilado a partir do código.
+> **Em beta.** Este documento descreve a versão 0.4.0, publicada nas [releases](https://github.com/ramosbiro/tuxfiles/releases).
 
 O TuxFiles é um gerenciador de arquivos com a mesma aparência e o mesmo funcionamento em todo desktop Linux. A parte difícil não é mostrar pastas: é mover e substituir os arquivos de uma pessoa sem nunca perder um, com o disco cheio, o cabo desconectado ou a tarefa cancelada no meio, enquanto a janela continua respondendo.
 
@@ -52,23 +52,23 @@ O trabalho demorado fica fora da thread da interface. As cópias rodam em uma th
 
 ## Números
 
-Contados neste repositório, ramo `main`, versão 0.3.1.
+Contados neste repositório, versão 0.4.0.
 
 | O quê | Quantidade |
 |---|---|
-| C++ em `src/` | 3.433 linhas em 19 arquivos |
-| QML | 1.889 linhas em 22 arquivos |
+| C++ em `src/` | 3.514 linhas em 19 arquivos |
+| QML | 1.981 linhas em 22 arquivos |
 | Funções de teste | 17 (uma delas só roda com um servidor real) |
 | Combinações testadas quando o nome já existe | 8 (copiar e mover, com quatro respostas) |
 | Desenhos de ícone / nomes que eles atendem | 174 / 1.008 |
-| Idiomas / textos em cada um | 2 (inglês e português) / 319 |
+| Idiomas / textos em cada um | 18 / 329 |
 
 ## Qualidade e publicação
 
 - [Os testes](tests/tests.cpp) trabalham com arquivos de verdade, em uma pasta temporária com lixeira própria. Cobrem copiar, mover, desfazer, conflitos, lixeira, busca, cancelar no meio e mover para outro disco.
 - Também conferem que apagar não segue links, que uma pasta não é movida para dentro dela mesma e que um arquivo que não pode ser lido não é tirado de onde estava.
 - O código é compilado com `-Wall -Wextra`.
-- Ainda não há CI, pacote nem release, e portanto também não há soma de verificação a publicar. O programa não se atualiza sozinho: um botão nos ajustes pergunta ao GitHub se há versão nova.
+- O GitHub Actions compila no Fedora 45, roda os testes e, a cada tag, publica os pacotes com as somas SHA-256. O programa não se atualiza sozinho: um botão nos ajustes pergunta ao GitHub se há versão nova.
 
 ## Privacidade e segurança
 
@@ -82,7 +82,7 @@ Contados neste repositório, ramo `main`, versão 0.3.1.
 
 ## Limites conhecidos
 
-- Está em desenvolvimento: não há pacotes, e é preciso compilar.
+- Está em beta, e os pacotes prontos são só para o Fedora 45 e os sistemas derivados dele. Nos outros, é preciso compilar.
 - O desfazer vale enquanto o programa está aberto, e guarda as últimas 50 ações.
 - A cópia mantém permissões, datas, links e os atributos estendidos do usuário, mas não o dono nem as listas de controle de acesso.
 - Arquivos especiais, como pipes e dispositivos, não são copiados.

@@ -2,7 +2,7 @@
 
 [Em português](TECNOLOGIA.md) · [README](README.md)
 
-> **In development.** There is no release or package yet. This document describes the `main` branch, version 0.3.1, which is built from source.
+> **In beta.** This document describes version 0.4.0, published in the [releases](https://github.com/ramosbiro/tuxfiles/releases).
 
 TuxFiles is a file manager that looks and works the same on every Linux desktop. The hard part is not showing folders: it is moving and replacing the files of a person without ever losing one, whether the disk is full, a cable is pulled out or the task is cancelled halfway, while the window stays responsive.
 
@@ -52,23 +52,23 @@ The slow work stays out of the thread of the interface. Copies run in a thread o
 
 ## Numbers
 
-Counted in this repository, `main` branch, version 0.3.1.
+Counted in this repository, version 0.4.0.
 
 | What | Count |
 |---|---|
-| C++ in `src/` | 3,433 lines in 19 files |
-| QML | 1,889 lines in 22 files |
+| C++ in `src/` | 3,514 lines in 19 files |
+| QML | 1,981 lines in 22 files |
 | Test functions | 17 (one of them only runs with a real server) |
 | Combinations tested when a name already exists | 8 (copy and move, with four answers) |
 | Drawings of icons / names they serve | 174 / 1,008 |
-| Languages / texts in each one | 2 (English and Portuguese) / 319 |
+| Languages / texts in each one | 18 / 329 |
 
 ## Quality and releases
 
 - [The tests](tests/tests.cpp) work with real files, in a temporary folder with a trash of its own. They cover copying, moving, undoing, conflicts, the trash, search, cancelling halfway and moving to another disk.
 - They also check that deleting does not follow links, that a folder is not moved into itself and that a file that cannot be read is not removed from where it was.
 - The code is compiled with `-Wall -Wextra`.
-- There is no CI, package or release yet, and so no checksum to publish either. The program does not update itself: a button in the settings asks GitHub whether there is a new version.
+- GitHub Actions builds it on Fedora 45, runs the tests and, for each tag, publishes the packages with their SHA-256 sums. The program does not update itself: a button in the settings asks GitHub whether there is a new version.
 
 ## Privacy and security
 
@@ -82,7 +82,7 @@ Counted in this repository, `main` branch, version 0.3.1.
 
 ## Known limits
 
-- It is in development: there are no packages, and it has to be compiled.
+- It is in beta, and the ready packages are only for Fedora 45 and the systems made from it. On the others it has to be compiled.
 - Undo lasts while the program is open, and keeps the last 50 actions.
 - A copy keeps permissions, dates, links and the extended attributes of the user, but not the owner or access control lists.
 - Special files, such as pipes and devices, are not copied.

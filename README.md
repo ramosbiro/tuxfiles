@@ -38,6 +38,14 @@ Nothing here is required; each one adds a part:
 - The multimedia module of Qt for QML: video and sound in the preview.
 - `gvfs` (with its SMB part) or `kio-fuse`: folders of other computers. `smbclient` checks the password first and tells what is wrong.
 
+## Install
+
+The package is made on Fedora 45 and serves what comes from it, as Bazzite and Aurora. It goes in your own folder, without the password:
+
+    tar -xzf tuxfiles-0.4.0-fedora45.x86_64.tar.gz -C ~/.local
+
+There is also an `.rpm` in the [releases](https://github.com/ramosbiro/tuxfiles/releases). On the other systems, build it from the source. It is a beta: try it with files that have a copy somewhere else.
+
 ## Build
 
     cmake -S . -B build -G Ninja
@@ -47,7 +55,7 @@ Nothing here is required; each one adds a part:
 
 ## How it is made
 
-TuxFiles is in development and has no release yet; it is built from source.
+TuxFiles is in beta. The [latest version](https://github.com/ramosbiro/tuxfiles/releases) is in the releases.
 
 - **Stack:** C++20 and Qt 6 (QML), Linux system calls for the files, UDisks2 for the disks, GVfs or KIO FUSE for other computers.
 - **Central idea:** a core library apart from the interface. Copies are made under a temporary name and renamed at the end, and the original goes only when the new one is on the disk.
