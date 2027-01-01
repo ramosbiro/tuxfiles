@@ -1,3 +1,6 @@
+#include "update.h"
+#include <QProcess>
+#include <QTemporaryDir>
 #include "folder.h"
 #include "programs.h"
 #include "server.h"
@@ -37,6 +40,36 @@ class Tests : public QObject
     
 
 private slots:
+    void newVersion()
+    {
+        const QByteArray sum(64, 'a');
+        const QByteArray sums = sum + "  tuxfiles-0.10.0-debian12.x86_64.deb\n" + sum + "  tuxfiles-0.10.0-fedora46.x86_64.rpm\n" + sum + "  tuxfiles-0.10.0-fedora46.x86_64.tar.gz\n";
+        QCOMPARE(Update::newest(sums, QStringLiteral("home"), QStringLiteral("fedora45")).name, QStringLiteral("tuxfiles-0.10.0-fedora46.x86_64.tar.gz"));
+        QCOMPARE(Update::newest(sums, QStringLiteral("deb"), QStringLiteral("debian12")).name, QStringLiteral("tuxfiles-0.10.0-debian12.x86_64.deb"));
+        QCOMPARE(Update::newest(sums, QStringLiteral("rpm"), QStringLiteral("fedora45")).version, QStringLiteral("0.10.0"));
+        QVERIFY(Update::newest(sums, QStringLiteral("home"), QStringLiteral("debian12")).name.isEmpty());
+        QVERIFY(Update::newest("<html>", QString(), QString()).name.isEmpty());
+        QVERIFY(Update::newer(QStringLiteral("0.10.0"), QStringLiteral("0.9.1")));
+        QVERIFY(!Update::newer(QStringLiteral("0.5.0"), QStringLiteral("0.5.0")));
+    }
+    void newProgram()
+    {
+        QTemporaryDir d;
+        const QString home = d.filePath(QStringLiteral("home"));
+        QVERIFY(QDir().mkpath(d.filePath(QStringLiteral("new/bin"))) && QDir().mkpath(d.filePath(QStringLiteral("new/share/applications"))) && QDir().mkpath(home + QStringLiteral("/bin")));
+        const auto put = [](const QString &path, const QByteArray &what) { QFile f(path); return f.open(QIODevice::WriteOnly) && f.write(what) == what.size() && f.setPermissions(QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner); };
+        const auto read = [](const QString &path) { QFile f(path); return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray(); };
+        QVERIFY(put(d.filePath(QStringLiteral("new/bin/tuxfiles")), "#!/bin/sh\necho TuxFiles 9.9.9\n") && put(d.filePath(QStringLiteral("new/share/applications/a.desktop")), "new") && put(home + QStringLiteral("/bin/tuxfiles"), "old") && put(home + QStringLiteral("/bin/other"), "stays"));
+        const QString archive = d.filePath(QStringLiteral("a.tar.gz"));
+        QCOMPARE(QProcess::execute(QStringLiteral("tar"), {QStringLiteral("-czf"), archive, QStringLiteral("-C"), d.filePath(QStringLiteral("new")), QStringLiteral(".")}), 0);
+        QCOMPARE(Update::unpack(archive, QStringLiteral("9.9.8"), home), QStringLiteral("program"));  // it does not answer as it should: nothing changes
+        QCOMPARE(read(home + QStringLiteral("/bin/tuxfiles")), QByteArray("old"));
+        QCOMPARE(Update::unpack(archive, QStringLiteral("9.9.9"), home), QString());
+        QVERIFY(read(home + QStringLiteral("/bin/tuxfiles")).contains("9.9.9"));
+        QCOMPARE(read(home + QStringLiteral("/share/applications/a.desktop")), QByteArray("new"));
+        QCOMPARE(read(home + QStringLiteral("/bin/other")), QByteArray("stays"));
+        QCOMPARE(QDir(home).entryList(QDir::AllEntries | QDir::Hidden | QDir::NoDotAndDotDot).size(), 2);
+    }
     void initTestCase() { qRegisterMetaType<QVariantMap>(); }
     void init()
     {

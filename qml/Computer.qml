@@ -84,7 +84,7 @@ Flickable {
             Repeater { model: servers.list; Card { required property var modelData; text: modelData.name; glyph: "server"; note: win.t(modelData.path ? "net_open" : "net_closed"); leaves: modelData.path !== ""; onLeave: servers.leave(modelData.url); onClicked: modelData.path ? me.go(modelData.path) : win.connectServer(modelData) } }
             Card { text: win.t("net_add"); glyph: "plus"; onClicked: win.connectServer(null) }
         }
-        Head { text: win.t("folders") }
+        Head { text: win.t("folders"); visible: app.folders.length > 1 }
         Flow { width: parent.width; spacing: 12; Repeater { model: app.folders.slice(1); Card { required property var modelData; text: win.name(modelData.name); glyph: modelData.glyph; onClicked: me.go(modelData.path) } } }
     }
 }

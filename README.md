@@ -40,11 +40,19 @@ Nothing here is required; each one adds a part:
 
 ## Install
 
-The package is made on Fedora 45 and serves what comes from it, as Bazzite and Aurora. It goes in your own folder, without the password:
+Everything is in the [releases](https://github.com/ramosbiro/tuxfiles/releases/latest).
 
-    tar -xzf tuxfiles-0.4.0-fedora45.x86_64.tar.gz -C ~/.local
+**Fedora, Bazzite, Aurora** and what comes from Fedora 45: in your own folder, without the password. This copy updates itself.
 
-There is also an `.rpm` in the [releases](https://github.com/ramosbiro/tuxfiles/releases). On the other systems, build it from the source. It is a beta: try it with files that have a copy somewhere else.
+    tar -xzf tuxfiles-*-fedora45.x86_64.tar.gz -C ~/.local
+
+There is also an `.rpm`.
+
+**Debian 12 and 13, Ubuntu 24.04:**
+
+    sudo apt install ./tuxfiles-*-debian12.x86_64.deb
+
+On the other systems, build it from the source.
 
 ## Build
 
@@ -55,11 +63,11 @@ There is also an `.rpm` in the [releases](https://github.com/ramosbiro/tuxfiles/
 
 ## How it is made
 
-TuxFiles is in beta. The [latest version](https://github.com/ramosbiro/tuxfiles/releases) is in the releases.
+The [latest version](https://github.com/ramosbiro/tuxfiles/releases) is in the releases.
 
 - **Stack:** C++20 and Qt 6 (QML), Linux system calls for the files, UDisks2 for the disks, GVfs or KIO FUSE for other computers.
 - **Central idea:** a core library apart from the interface. Copies are made under a temporary name and renamed at the end, and the original goes only when the new one is on the disk.
-- **Tests:** 17 test functions with real files, in a folder made for them.
+- **Tests:** 19 test functions with real files, in a folder made for them.
 
 The decisions, numbers and limits are in [TECHNOLOGY.md](TECHNOLOGY.md) (*em português: [TECNOLOGIA.md](TECNOLOGIA.md)*).
 

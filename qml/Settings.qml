@@ -19,9 +19,6 @@ FocusScope {
     Keys.onEscapePressed: win.settings()
 
     property string tongue: app.setting("language", "")
-    property bool looking: false
-    property string found
-    Connections { target: app; function onLooked(version, problem) { me.looking = false; me.found = problem ? win.t("look_failed") : version ? win.t("newer").arg(version) : win.t("latest") } }
 
     /** The bars, the colours and the choices of the look, by the name of what they change. */
     component LookBar: Bar { property string of; value: me.look[of]; plain: me.plain[of]; onMoved: v => me.set(of, v) }
@@ -173,9 +170,15 @@ FocusScope {
                 }
             }
         }
+        Switch_ { visible: newcomer.own; text: win.t("by_itself"); on: newcomer.on; onToggled: on => newcomer.on = on }
         Card {
-            title: win.t("updates"); note: me.found
-            Press { main: true; glyph: "refresh"; text: me.looking ? win.t("looking") : win.t("look_update"); enabled: !me.looking; onClicked: { me.looking = true; me.found = ""; app.look() } }
+            id: renewal
+            readonly property bool busy: ["looking", "downloading", "installing"].indexOf(newcomer.state) >= 0
+            readonly property string say: ({latest: win.t("latest"), ready: win.t("newer").arg(newcomer.version), page: win.t("newer").arg(newcomer.version), done: win.t("next_time").arg(newcomer.version), failed: win.t("look_failed")})[newcomer.state] || ""
+            title: win.t("updates"); note: say
+            Press { visible: newcomer.state !== "done"; main: true; glyph: newcomer.state === "ready" ? "download" : newcomer.state === "page" ? "world" : "refresh"; enabled: !renewal.busy
+                text: newcomer.state === "looking" ? win.t("looking") : renewal.busy ? win.t("installing") : newcomer.state === "ready" ? win.t("install") : newcomer.state === "page" ? win.t("open_page") : win.t("look_update")
+                onClicked: newcomer.state === "ready" ? newcomer.install() : newcomer.state === "page" ? app.web("https://github.com/ramosbiro/tuxfiles/releases/latest") : newcomer.look() }
         }
         Card {
             Press { width: parent.width; glyph: "world"; text: win.t("code"); onClicked: app.web("https://github.com/ramosbiro/tuxfiles") }

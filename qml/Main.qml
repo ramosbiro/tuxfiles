@@ -4,7 +4,7 @@ import QtQuick.Layouts
 
 ApplicationWindow {
     id: win
-    width: app.setting("width", 1180); height: app.setting("height", 740); minimumWidth: 420; minimumHeight: 360
+    width: Math.min(app.setting("width", 1180), Screen.desktopAvailableWidth || 1180); height: Math.min(app.setting("height", 740), (Screen.desktopAvailableHeight || 780) - 40); minimumWidth: 420; minimumHeight: 360
     visible: true
     title: page ? where(page.path) : "TuxFiles"
     color: Qt.alpha(ground, look.air * look.glass / 10000)
@@ -20,7 +20,8 @@ ApplicationWindow {
     readonly property var look: skin.look
     readonly property color main: look.tint || (look.border && look.border !== "auto" ? look.border : "") || look.folder
     readonly property bool dark: look.scheme ? look.scheme === "dark" : sys.window.hslLightness < 0.5
-    function mix(a: color, b: color, part: real): color { return Qt.rgba(a.r + (b.r - a.r) * part, a.g + (b.g - a.g) * part, a.b + (b.b - a.b) * part, 1) }
+    function hue(v) { return typeof v === "string" ? Qt.color(v) : v }  // before Qt 6.5 a word given to a function is not made into a colour
+    function mix(from, to, part: real): color { const a = hue(from), b = hue(to); return Qt.rgba(a.r + (b.r - a.r) * part, a.g + (b.g - a.g) * part, a.b + (b.b - a.b) * part, 1) }
     function pick(value, plain) { return value === "auto" ? main : value || plain }
     function r(n) { return Math.min(n * look.curve / 16, n + 8) }
     readonly property color ground: look.paper === "auto" ? mix(dark ? "#08090b" : "#ffffff", main, dark ? 0.16 : 0.13) : look.paper || (dark ? "#000000" : "#ffffff")
@@ -36,7 +37,7 @@ ApplicationWindow {
     readonly property color over: mix(ground, deep ? "#f2f2f3" : "#161618", deep ? 0.085 : 0.06)
     readonly property color press: mix(ground, deep ? "#f2f2f3" : "#161618", deep ? 0.15 : 0.12)
     readonly property color accent: pick(look.accent, sys.highlight)
-    function light(c: color): real { const f = v => v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b) }
+    function light(from): real { const c = hue(from), f = v => v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b) }
     readonly property color overAccent: light(accent) > 0.24 ? "#000000" : "#ffffff"
     readonly property color chosen: Qt.alpha(accent, deep ? 0.24 : 0.16)
     readonly property color red: deep ? "#f0525a" : "#c92a35"

@@ -18,8 +18,6 @@
 #include <QLocale>
 #include <QMimeData>
 #include <QMimeDatabase>
-#include <QNetworkAccessManager>
-#include <QNetworkReply>
 #include <QPainter>
 #include <QPalette>
 #include <QProcess>
@@ -27,7 +25,6 @@
 #include <QStringDecoder>
 #include <QSvgRenderer>
 #include <QUrl>
-#include <QVersionNumber>
 #include <unistd.h>
 
 static QJsonObject json(const QString &path)
@@ -74,24 +71,6 @@ void App::speak(const QString &language)
 }
 
 void App::web(const QString &address) const { QDesktopServices::openUrl(QUrl(address)); }
-
-void App::look()
-{
-    auto *net = new QNetworkAccessManager(this);
-    net->setTransferTimeout(20000);
-    QNetworkRequest ask(QUrl(QStringLiteral("https://api.github.com/repos/ramosbiro/tuxfiles/releases/latest")));
-    ask.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("tuxfiles"));
-    QNetworkReply *reply = net->get(ask);
-    connect(reply, &QNetworkReply::finished, this, [this, net, reply] {
-        const int code = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
-        QString tag = QJsonDocument::fromJson(reply->read(1 << 20)).object()[QLatin1String("tag_name")].toString();
-        if (tag.startsWith(QLatin1Char('v')))
-            tag.remove(0, 1);
-        const bool newer = QVersionNumber::compare(QVersionNumber::fromString(tag), QVersionNumber::fromString(version())) > 0;
-        emit looked(newer ? tag : QString(), code == 200 || code == 404 ? QString() : reply->errorString());  // 404: nothing was released yet
-        net->deleteLater();
-    });
-}
 
 QString App::home() const { return QDir::homePath(); }
 QString App::version() const { return QStringLiteral(VERSION); }

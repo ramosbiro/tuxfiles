@@ -2,7 +2,7 @@
 
 [Em português](TECNOLOGIA.md) · [README](README.md)
 
-> **In beta.** This document describes version 0.4.0, published in the [releases](https://github.com/ramosbiro/tuxfiles/releases).
+> This document describes version 0.5.0, published in the [releases](https://github.com/ramosbiro/tuxfiles/releases).
 
 TuxFiles is a file manager that looks and works the same on every Linux desktop. The hard part is not showing folders: it is moving and replacing the files of a person without ever losing one, whether the disk is full, a cable is pulled out or the task is cancelled halfway, while the window stays responsive.
 
@@ -56,24 +56,25 @@ Counted in this repository, version 0.4.0.
 
 | What | Count |
 |---|---|
-| C++ in `src/` | 3,514 lines in 19 files |
-| QML | 1,981 lines in 22 files |
-| Test functions | 17 (one of them only runs with a real server) |
+| C++ in `src/` | 3,760 lines in 21 files |
+| QML | 1,985 lines in 22 files |
+| Test functions | 19 (one of them only runs with a real server) |
 | Combinations tested when a name already exists | 8 (copy and move, with four answers) |
 | Drawings of icons / names they serve | 174 / 1,008 |
-| Languages / texts in each one | 18 / 329 |
+| Languages / texts in each one | 18 / 333 |
 
 ## Quality and releases
 
 - [The tests](tests/tests.cpp) work with real files, in a temporary folder with a trash of its own. They cover copying, moving, undoing, conflicts, the trash, search, cancelling halfway and moving to another disk.
 - They also check that deleting does not follow links, that a folder is not moved into itself and that a file that cannot be read is not removed from where it was.
 - The code is compiled with `-Wall -Wextra`.
-- GitHub Actions builds it on Fedora 45, runs the tests and, for each tag, publishes the packages with their SHA-256 sums. The program does not update itself: a button in the settings asks GitHub whether there is a new version.
+- GitHub Actions builds it on Fedora 45 and on Debian 12, runs the tests on both and, for each tag, publishes the packages with their SHA-256 sums.
+- **Updates:** the copy in the home folder updates itself. It asks GitHub once an hour while the window is open, checks the SHA-256 and asks the new program for its version on this system before it takes the place of the old one. The next window is already the new one. A package of the system needs the password, so there it is a button. A program built from the source only tells.
 
 ## Privacy and security
 
 - There is no account, telemetry or usage data in the code.
-- **What goes to the network:** only what the person asks for. That is the connection to a folder of another computer, the check for a new version and the installation of TuxStyle, both by buttons in the settings.
+- **What goes to the network:** the check for a new version, that can be turned off in the settings, and what the person asks for: the connection to a folder of another computer and the installation of TuxStyle.
 - TuxStyle is taken from its latest release and installed only if the SHA-256 matches.
 - **Passwords of servers:** they are not written in the settings. A password that was refused is not tried again by itself, so that it does not lock an account. The addresses of the servers are kept.
 - **Permissions:** the program runs as the ordinary user. To mount a disk, UDisks2 decides whether the password of the system is needed.
@@ -82,7 +83,9 @@ Counted in this repository, version 0.4.0.
 
 ## Known limits
 
-- It is in beta, and the ready packages are only for Fedora 45 and the systems made from it. On the others it has to be compiled.
+- The ready packages are for Fedora 45 and the systems made from it, and for Debian 12 and 13 and Ubuntu 24.04. On the others it has to be compiled.
+- A partition that only root reads was tried with ext4 and FAT. The kernel does not offer this for every file system.
+- In Arabic the texts are translated, but the window is not mirrored.
 - Undo lasts while the program is open, and keeps the last 50 actions.
 - A copy keeps permissions, dates, links and the extended attributes of the user, but not the owner or access control lists.
 - Special files, such as pipes and devices, are not copied.

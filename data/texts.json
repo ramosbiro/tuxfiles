@@ -206,7 +206,7 @@
   "look_update": "Check for updates",
   "looking": "Checking",
   "latest": "TuxFiles is up to date.",
-  "newer": "Version %1 is available on the project page.",
+  "newer": "Version %1 is available.",
   "look_failed": "The update check failed.",
   "code": "Source code",
   "report": "Report a problem",
@@ -328,7 +328,11 @@
   "partition_n": "Partition %1",
   "boot": "Boot",
   "part_closed": "Only root can open this partition. Do you want to access it?",
-  "access": "Access"
+  "access": "Access",
+  "install": "Install",
+  "installing": "Installing",
+  "next_time": "Version %1 is installed and opens the next time.",
+  "by_itself": "Update by itself, checking every hour"
  },
  "pt": {
   "ok": "OK",
@@ -537,7 +541,7 @@
   "look_update": "Verificar atualizações",
   "looking": "Verificando",
   "latest": "O TuxFiles está atualizado.",
-  "newer": "A versão %1 está disponível na página do projeto.",
+  "newer": "A versão %1 está disponível.",
   "look_failed": "Não foi possível verificar atualizações.",
   "code": "Código-fonte",
   "report": "Relatar um problema",
@@ -659,7 +663,11 @@
   "partition_n": "Partição %1",
   "boot": "Inicialização",
   "part_closed": "Esta partição só pode ser acessada como root. Deseja acessar?",
-  "access": "Acessar"
+  "access": "Acessar",
+  "install": "Instalar",
+  "installing": "Instalando",
+  "next_time": "A versão %1 foi instalada e será usada na próxima abertura.",
+  "by_itself": "Atualização automática (verifica a cada hora)"
  },
  "es": {
   "ok": "Aceptar",
@@ -868,7 +876,7 @@
   "look_update": "Buscar actualizaciones",
   "looking": "Buscando",
   "latest": "TuxFiles está actualizado.",
-  "newer": "La versión %1 está disponible en la página del proyecto.",
+  "newer": "La versión %1 está disponible.",
   "look_failed": "Error al buscar actualizaciones.",
   "code": "Código fuente",
   "report": "Informar de un problema",
@@ -990,7 +998,11 @@
   "support_note": "Gratuito y sin anuncios, hecho por una persona en su tiempo libre.",
   "support_ask": "¿Te ha sido útil?",
   "support_yes": "Apoyar",
-  "support_no": "No, gracias"
+  "support_no": "No, gracias",
+  "install": "Instalar",
+  "installing": "Instalando",
+  "next_time": "La versión %1 está instalada y se usará la próxima vez que se abra.",
+  "by_itself": "Actualizar solo, comprobando cada hora"
  },
  "fr": {
   "ok": "OK",
@@ -1199,7 +1211,7 @@
   "look_update": "Rechercher des mises à jour",
   "looking": "Recherche",
   "latest": "TuxFiles est à jour.",
-  "newer": "La version %1 est disponible sur la page du projet.",
+  "newer": "La version %1 est disponible.",
   "look_failed": "La recherche de mises à jour a échoué.",
   "code": "Code source",
   "report": "Signaler un problème",
@@ -1321,7 +1333,11 @@
   "support_note": "Gratuit et sans publicité, créé par une seule personne sur son temps libre.",
   "support_ask": "Vous a-t-il été utile ?",
   "support_yes": "Soutenir",
-  "support_no": "Non, merci"
+  "support_no": "Non, merci",
+  "install": "Installer",
+  "installing": "Installation",
+  "next_time": "La version %1 est installée et servira à la prochaine ouverture.",
+  "by_itself": "Se mettre à jour tout seul, vérifier chaque heure"
  },
  "it": {
   "ok": "OK",
@@ -1530,7 +1546,7 @@
   "look_update": "Verifica aggiornamenti",
   "looking": "Verifica in corso",
   "latest": "TuxFiles è aggiornato.",
-  "newer": "La versione %1 è disponibile nella pagina del progetto.",
+  "newer": "La versione %1 è disponibile.",
   "look_failed": "Verifica degli aggiornamenti non riuscita.",
   "code": "Codice sorgente",
   "report": "Segnala un problema",
@@ -1652,7 +1668,11 @@
   "support_note": "Gratuito e senza pubblicità, realizzato da una persona nel tempo libero.",
   "support_ask": "Ti è stato utile?",
   "support_yes": "Sostieni",
-  "support_no": "No, grazie"
+  "support_no": "No, grazie",
+  "install": "Installa",
+  "installing": "Installazione",
+  "next_time": "La versione %1 è installata e sarà usata alla prossima apertura.",
+  "by_itself": "Aggiornarsi da solo, controllando ogni ora"
  },
  "de": {
   "ok": "OK",
@@ -1861,7 +1881,7 @@
   "look_update": "Nach Updates suchen",
   "looking": "Wird gesucht",
   "latest": "TuxFiles ist auf dem neuesten Stand.",
-  "newer": "Version %1 ist auf der Projektseite verfügbar.",
+  "newer": "Version %1 ist verfügbar.",
   "look_failed": "Die Suche nach Updates ist fehlgeschlagen.",
   "code": "Quellcode",
   "report": "Problem melden",
@@ -1983,7 +2003,11 @@
   "support_note": "Kostenlos und ohne Werbung, von einer Person in der Freizeit entwickelt.",
   "support_ask": "War es nützlich?",
   "support_yes": "Unterstützen",
-  "support_no": "Nein, danke"
+  "support_no": "Nein, danke",
+  "install": "Installieren",
+  "installing": "Wird installiert",
+  "next_time": "Version %1 ist installiert und wird beim nächsten Öffnen verwendet.",
+  "by_itself": "Selbst aktualisieren, stündlich prüfen"
  },
  "nl": {
   "ok": "OK",
@@ -2192,7 +2216,7 @@
   "look_update": "Controleren op updates",
   "looking": "Controleren",
   "latest": "TuxFiles is bijgewerkt.",
-  "newer": "Versie %1 is beschikbaar op de projectpagina.",
+  "newer": "Versie %1 is beschikbaar.",
   "look_failed": "Het controleren op updates is mislukt.",
   "code": "Broncode",
   "report": "Een probleem melden",
@@ -2314,7 +2338,11 @@
   "support_note": "Gratis en zonder advertenties, door één persoon in de vrije tijd gemaakt.",
   "support_ask": "Was het nuttig?",
   "support_yes": "Steunen",
-  "support_no": "Nee, bedankt"
+  "support_no": "Nee, bedankt",
+  "install": "Installeren",
+  "installing": "Installeren…",
+  "next_time": "Versie %1 is geïnstalleerd en wordt bij de volgende keer openen gebruikt.",
+  "by_itself": "Zelf bijwerken, elk uur controleren"
  },
  "pl": {
   "ok": "OK",
@@ -2523,7 +2551,7 @@
   "look_update": "Sprawdź aktualizacje",
   "looking": "Sprawdzanie",
   "latest": "Program TuxFiles jest aktualny.",
-  "newer": "Wersja %1 jest dostępna na stronie projektu.",
+  "newer": "Wersja %1 jest dostępna.",
   "look_failed": "Sprawdzanie aktualizacji nie powiodło się.",
   "code": "Kod źródłowy",
   "report": "Zgłoś problem",
@@ -2645,7 +2673,11 @@
   "support_note": "Bezpłatny i bez reklam, tworzony przez jedną osobę w wolnym czasie.",
   "support_ask": "Czy program się przydał?",
   "support_yes": "Wesprzyj",
-  "support_no": "Nie, dziękuję"
+  "support_no": "Nie, dziękuję",
+  "install": "Zainstaluj",
+  "installing": "Instalowanie",
+  "next_time": "Wersja %1 jest zainstalowana i zostanie użyta przy następnym otwarciu.",
+  "by_itself": "Aktualizuj samodzielnie, sprawdzając co godzinę"
  },
  "ru": {
   "ok": "ОК",
@@ -2854,7 +2886,7 @@
   "look_update": "Проверить обновления",
   "looking": "Проверка",
   "latest": "Установлена последняя версия TuxFiles.",
-  "newer": "Версия %1 доступна на странице проекта.",
+  "newer": "Доступна версия %1.",
   "look_failed": "Не удалось проверить обновления.",
   "code": "Исходный код",
   "report": "Сообщить о проблеме",
@@ -2976,7 +3008,11 @@
   "support_note": "Бесплатно и без рекламы, создаётся одним человеком в свободное время.",
   "support_ask": "Программа оказалась полезной?",
   "support_yes": "Поддержать",
-  "support_no": "Нет, спасибо"
+  "support_no": "Нет, спасибо",
+  "install": "Установить",
+  "installing": "Установка",
+  "next_time": "Версия %1 установлена и будет использована при следующем открытии.",
+  "by_itself": "Обновляться самостоятельно, проверяя каждый час"
  },
  "uk": {
   "ok": "OK",
@@ -3185,7 +3221,7 @@
   "look_update": "Перевірити оновлення",
   "looking": "Перевірка",
   "latest": "Встановлено найновішу версію TuxFiles.",
-  "newer": "Версія %1 доступна на сторінці проєкту.",
+  "newer": "Доступна версія %1.",
   "look_failed": "Не вдалося перевірити оновлення.",
   "code": "Вихідний код",
   "report": "Повідомити про проблему",
@@ -3307,7 +3343,11 @@
   "support_note": "Безкоштовно й без реклами, створює одна людина у вільний час.",
   "support_ask": "Програма стала в пригоді?",
   "support_yes": "Підтримати",
-  "support_no": "Ні, дякую"
+  "support_no": "Ні, дякую",
+  "install": "Встановити",
+  "installing": "Встановлення",
+  "next_time": "Версію %1 встановлено, вона працюватиме після наступного відкриття.",
+  "by_itself": "Оновлюватися самостійно, перевіряючи щогодини"
  },
  "tr": {
   "ok": "Tamam",
@@ -3516,7 +3556,7 @@
   "look_update": "Güncellemeleri denetle",
   "looking": "Denetleniyor",
   "latest": "TuxFiles güncel.",
-  "newer": "%1 sürümü proje sayfasında kullanıma sunuldu.",
+  "newer": "%1 sürümü kullanılabilir.",
   "look_failed": "Güncelleme denetimi başarısız oldu.",
   "code": "Kaynak kodu",
   "report": "Sorun bildir",
@@ -3638,7 +3678,11 @@
   "support_note": "Ücretsiz ve reklamsız; tek bir kişi tarafından boş zamanlarında yapılıyor.",
   "support_ask": "İşinize yaradı mı?",
   "support_yes": "Destekle",
-  "support_no": "Hayır, teşekkürler"
+  "support_no": "Hayır, teşekkürler",
+  "install": "Yükle",
+  "installing": "Yükleniyor",
+  "next_time": "%1 sürümü yüklendi ve bir sonraki açılışta kullanılacak.",
+  "by_itself": "Kendini güncelle, her saat denetle"
  },
  "id": {
   "ok": "OK",
@@ -3847,7 +3891,7 @@
   "look_update": "Periksa pembaruan",
   "looking": "Memeriksa",
   "latest": "TuxFiles sudah mutakhir.",
-  "newer": "Versi %1 tersedia di halaman proyek.",
+  "newer": "Versi %1 tersedia.",
   "look_failed": "Pemeriksaan pembaruan gagal.",
   "code": "Kode sumber",
   "report": "Laporkan masalah",
@@ -3969,7 +4013,11 @@
   "support_note": "Gratis dan tanpa iklan, dibuat oleh satu orang di waktu luangnya.",
   "support_ask": "Apakah bermanfaat bagi Anda?",
   "support_yes": "Dukung",
-  "support_no": "Tidak, terima kasih"
+  "support_no": "Tidak, terima kasih",
+  "install": "Pasang",
+  "installing": "Memasang",
+  "next_time": "Versi %1 sudah terpasang dan dipakai saat dibuka lagi.",
+  "by_itself": "Perbarui sendiri, periksa setiap jam"
  },
  "vi": {
   "ok": "OK",
@@ -4178,7 +4226,7 @@
   "look_update": "Kiểm tra cập nhật",
   "looking": "Đang kiểm tra",
   "latest": "TuxFiles đang ở phiên bản mới nhất.",
-  "newer": "Phiên bản %1 đã có trên trang dự án.",
+  "newer": "Đã có phiên bản %1.",
   "look_failed": "Kiểm tra cập nhật thất bại.",
   "code": "Mã nguồn",
   "report": "Báo cáo sự cố",
@@ -4300,7 +4348,11 @@
   "support_note": "Miễn phí và không có quảng cáo, do một người làm trong thời gian rảnh.",
   "support_ask": "Phần mềm có hữu ích với bạn không?",
   "support_yes": "Ủng hộ",
-  "support_no": "Không, cảm ơn"
+  "support_no": "Không, cảm ơn",
+  "install": "Cài đặt",
+  "installing": "Đang cài đặt",
+  "next_time": "Phiên bản %1 đã được cài đặt và sẽ dùng ở lần mở tiếp theo.",
+  "by_itself": "Tự cập nhật, kiểm tra mỗi giờ"
  },
  "ar": {
   "ok": "موافق",
@@ -4509,7 +4561,7 @@
   "look_update": "التحقق من التحديثات",
   "looking": "جارٍ التحقق",
   "latest": "TuxFiles محدَّث.",
-  "newer": "الإصدار %1 متاح في صفحة المشروع.",
+  "newer": "الإصدار %1 متاح.",
   "look_failed": "فشل التحقق من التحديثات.",
   "code": "الشفرة المصدرية",
   "report": "الإبلاغ عن مشكلة",
@@ -4631,7 +4683,11 @@
   "support_note": "مجاني وبلا إعلانات، يطوّره شخص واحد في وقت فراغه.",
   "support_ask": "هل كان مفيدًا لك؟",
   "support_yes": "ادعم",
-  "support_no": "لا، شكرًا"
+  "support_no": "لا، شكرًا",
+  "install": "تثبيت",
+  "installing": "جارٍ التثبيت",
+  "next_time": "تم تثبيت الإصدار %1 وسيُستخدم عند الفتح التالي.",
+  "by_itself": "التحديث تلقائيًا مع التحقق كل ساعة"
  },
  "hi": {
   "ok": "ठीक है",
@@ -4840,7 +4896,7 @@
   "look_update": "अपडेट की जाँच करें",
   "looking": "जाँच हो रही है",
   "latest": "TuxFiles अद्यतित है।",
-  "newer": "संस्करण %1 प्रोजेक्ट पेज पर उपलब्ध है।",
+  "newer": "संस्करण %1 उपलब्ध है।",
   "look_failed": "अपडेट की जाँच विफल रही।",
   "code": "सोर्स कोड",
   "report": "समस्या की रिपोर्ट करें",
@@ -4962,7 +5018,11 @@
   "support_note": "मुफ़्त और बिना विज्ञापन, एक व्यक्ति ने अपने खाली समय में बनाया है।",
   "support_ask": "क्या यह आपके काम आया?",
   "support_yes": "सहयोग दें",
-  "support_no": "नहीं, धन्यवाद"
+  "support_no": "नहीं, धन्यवाद",
+  "install": "इंस्टॉल करें",
+  "installing": "इंस्टॉल हो रहा है",
+  "next_time": "संस्करण %1 इंस्टॉल हो गया है और अगली बार खोलने पर चलेगा।",
+  "by_itself": "अपने आप अपडेट करें, हर घंटे जाँचें"
  },
  "ja": {
   "ok": "OK",
@@ -5171,7 +5231,7 @@
   "look_update": "更新を確認",
   "looking": "確認中",
   "latest": "TuxFilesは最新です。",
-  "newer": "バージョン %1がプロジェクトページで入手できます。",
+  "newer": "バージョン %1 を利用できます。",
   "look_failed": "更新の確認に失敗しました。",
   "code": "ソースコード",
   "report": "問題を報告",
@@ -5293,7 +5353,11 @@
   "support_note": "無料・広告なし。一人が空き時間に開発しています。",
   "support_ask": "お役に立ちましたか？",
   "support_yes": "支援する",
-  "support_no": "いいえ、結構です"
+  "support_no": "いいえ、結構です",
+  "install": "インストール",
+  "installing": "インストール中",
+  "next_time": "バージョン %1 をインストールしました。次に開いたときから使われます。",
+  "by_itself": "自動で更新(1時間ごとに確認)"
  },
  "ko": {
   "ok": "확인",
@@ -5502,7 +5566,7 @@
   "look_update": "업데이트 확인",
   "looking": "확인 중",
   "latest": "TuxFiles가 최신 버전입니다.",
-  "newer": "프로젝트 페이지에서 버전 %1을(를) 받을 수 있습니다.",
+  "newer": "버전 %1을(를) 사용할 수 있습니다.",
   "look_failed": "업데이트를 확인하지 못했습니다.",
   "code": "소스 코드",
   "report": "문제 신고",
@@ -5624,7 +5688,11 @@
   "support_note": "무료이며 광고가 없습니다. 한 사람이 여가 시간에 만들고 있습니다.",
   "support_ask": "도움이 되었나요?",
   "support_yes": "후원하기",
-  "support_no": "아니요, 괜찮습니다"
+  "support_no": "아니요, 괜찮습니다",
+  "install": "설치",
+  "installing": "설치 중",
+  "next_time": "버전 %1이(가) 설치되었으며 다음에 열 때 사용됩니다.",
+  "by_itself": "자동 업데이트, 매시간 확인"
  },
  "zh": {
   "ok": "确定",
@@ -5833,7 +5901,7 @@
   "look_update": "检查更新",
   "looking": "正在检查",
   "latest": "TuxFiles 已是最新版本。",
-  "newer": "可在项目页面获取版本 %1。",
+  "newer": "版本 %1 可用。",
   "look_failed": "检查更新失败。",
   "code": "源代码",
   "report": "报告问题",
@@ -5955,6 +6023,10 @@
   "support_note": "免费且无广告，由一个人利用业余时间开发。",
   "support_ask": "它对你有帮助吗？",
   "support_yes": "支持",
-  "support_no": "不用了，谢谢"
+  "support_no": "不用了，谢谢",
+  "install": "安装",
+  "installing": "正在安装",
+  "next_time": "版本 %1 已安装，下次打开时生效。",
+  "by_itself": "自动更新,每小时检查一次"
  }
 }

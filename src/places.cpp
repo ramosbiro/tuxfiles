@@ -229,8 +229,32 @@ void Places::unmount(const QString &id)
 
 // The same partition in a second place, where what is of root is seen as of this person: on the disk everything stays of root.
 // It lasts while somebody holds the other end of the pipe, so it closes with the window, even if the window falls.
+// The mount of util-linux before 2.39, as in Debian 12, does not know the option: there the same calls to the kernel are made here.
 static const char KEY[] = R"KEY(set -e; u=$3 g=$4 m=4294967294
-mount --mkdir --bind -o "nosuid,nodev,X-mount.idmap=u:0:$u:1 u:$u:0:1 u:1:1:$((u-1)) u:$((u+1)):$((u+1)):$((m-u)) g:0:$g:1 g:$g:0:1 g:1:1:$((g-1)) g:$((g+1)):$((g+1)):$((m-g))" "$1" "$2"
+if mount --version | grep -q idmapping; then mount --mkdir --bind -o "nosuid,nodev,X-mount.idmap=u:0:$u:1 u:$u:0:1 u:1:1:$((u-1)) u:$((u+1)):$((u+1)):$((m-u)) g:0:$g:1 g:$g:0:1 g:1:1:$((g-1)) g:$((g+1)):$((g+1)):$((m-g))" "$1" "$2"
+else mkdir -p "$2"; python3 -I - "$1" "$2" "$u" "$g" <<'END'
+import ctypes, os, struct, sys
+c = ctypes.CDLL(None, use_errno=True)
+def call(*a):
+    r = c.syscall(*[ctypes.c_long(x) if isinstance(x, int) else x for x in a])
+    if r < 0: sys.exit("mount: " + os.strerror(ctypes.get_errno()))
+    return r
+a, b = os.pipe(); x, y = os.pipe(); who = os.fork()
+if not who:
+    os.close(a); os.close(y)
+    if c.unshare(0x10000000): os._exit(1)
+    os.write(b, b"1"); os.read(x, 1); os._exit(0)
+os.close(b); os.close(x)
+if os.read(a, 1) != b"1": sys.exit("mount: no user namespace")
+for name, i in (("uid", int(sys.argv[3])), ("gid", int(sys.argv[4]))):
+    with open(f"/proc/{who}/{name}_map", "w") as f: f.write(f"0 {i} 1\n{i} 0 1\n1 1 {i-1}\n{i+1} {i+1} {4294967294-i}\n")
+space = os.open(f"/proc/{who}/ns/user", os.O_RDONLY)
+os.close(y); os.waitpid(who, 0)
+tree = call(428, -100, os.fsencode(sys.argv[1]), 0x80001)
+call(442, tree, b"", 0x1000, struct.pack("QQQQ", 0x100006, 0, 0, space), 32)
+call(429, tree, b"", -100, os.fsencode(sys.argv[2]), 4)
+END
+fi
 echo open; cat >/dev/null; umount -l "$2")KEY";
 
 void Places::unlock(const QString &id)

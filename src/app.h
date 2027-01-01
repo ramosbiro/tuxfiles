@@ -49,13 +49,11 @@ public:
     Q_INVOKABLE void keep(const QString &key, const QVariant &value);
     Q_INVOKABLE void speak(const QString &language);  // "": the one of the system
     Q_INVOKABLE void web(const QString &address) const;
-    Q_INVOKABLE void look();  // whether there is a newer version
 
 signals:
     void clipboardChanged();
     void textsChanged();
     void paged(const QString &path, int number, const QString &picture);
-    void looked(const QString &version, const QString &problem);
 
 private:
     QVariantMap m_texts, m_languages;
